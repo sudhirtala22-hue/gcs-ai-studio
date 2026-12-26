@@ -132,6 +132,26 @@
       font-size: 20px; overflow: hidden; flex-shrink: 0;
     }
     .logo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .loc-tools {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
+    }
+    .loc-btn {
+      border: 1px solid rgba(245, 198, 108, 0.32);
+      background: rgba(245, 198, 108, 0.1);
+      color: #fde68a; font-size: 11.5px; font-weight: 700;
+      padding: 6px 10px; border-radius: 9px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .loc-btn:hover { background: rgba(245, 198, 108, 0.22); }
+    .loc-results {
+      margin-top: 6px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .loc-item {
+      text-align: left; width: 100%; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: rgba(16, 14, 28, 0.95);
+      color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .loc-item:hover { border-color: var(--accent); background: rgba(217, 119, 6, 0.16); }
     .client-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .client-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .client-logo {
@@ -306,14 +326,34 @@
         </div>
 
         <div style="margin-top:10px;">
-          <label for="f-services">સર્વિસ, પ્રોડક્ટ્સ અને ભાવની વિગત (દરેક નવી લાઇનમાં)</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
+            <label for="f-services" style="margin-bottom:0;">સર્વિસ, પ્રોડક્ટ્સ અને ભાવની વિગત (ટાઇપ કર્યા વગર બોલીને ઉમેરો)</label>
+            <button type="button" id="btn-srv-mic" class="loc-btn">🎙️ બોલીને ભાવ ઉમેરો</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:7px;">
+            <input id="q-srv-name" type="text" placeholder="સર્વિસ/પ્રોડક્ટ (દા.ત. ચશ્મા / હેરકટ)" style="padding:8px 10px;font-size:12.5px;" />
+            <input id="q-srv-price" type="text" placeholder="₹ ભાવ" style="padding:8px 10px;font-size:12.5px;" />
+            <button type="button" id="btn-srv-add" class="btn btn-ok" style="padding:8px 12px;font-size:12px;">➕ ઉમેરો</button>
+          </div>
+          <div class="loc-tools" style="margin-top:0;margin-bottom:7px;">
+            <button type="button" class="loc-btn srv-quick" data-txt="ફ્રી કન્સલ્ટેશન / તપાસ ઉપલબ્ધ">+ ફ્રી તપાસ</button>
+            <button type="button" class="loc-btn srv-quick" data-txt="હોમ ડિલિવરી / વિઝિટ સુવિધા ઉપલબ્ધ">+ હોમ ડિલિવરી</button>
+            <button type="button" class="loc-btn srv-quick" data-txt="100% ઓરિજિનલ અને વોરંટી સાથે">+ વોરંટી</button>
+            <button type="button" class="loc-btn srv-quick" data-txt="તમામ UPI / કાર્ડ પેમેન્ટ સ્વીકાર્ય">+ UPI/કાર્ડ</button>
+          </div>
           <textarea id="f-services"></textarea>
         </div>
 
         <div class="grid-2" style="margin-top:10px;">
           <div>
-            <label for="f-map">📍 Google Maps લોકેશન લિંક (ખાલી હોય તો સરનામું ખુલશે)</label>
-            <input id="f-map" type="url" placeholder="https://maps.google.com/..." />
+            <label for="f-map">📍 સ્માર્ટ લોકેશન (WhatsApp લિંક પેસ્ટ કરો, GPS લો, અથવા શોધો)</label>
+            <input id="f-map" type="text" placeholder="WhatsApp લોકેશન લિંક પેસ્ટ કરો અથવા નીચેથી GPS/સર્ચ કરો" />
+            <div class="loc-tools">
+              <button type="button" id="btn-gps-loc" class="loc-btn">📡 GPS લોકેશન લો</button>
+              <button type="button" id="btn-search-loc" class="loc-btn">🔍 સરનામું શોધો</button>
+              <button type="button" id="btn-test-map" class="loc-btn">🗺️ મેપ ચેક કરો</button>
+            </div>
+            <div id="loc-results" class="loc-results hidden"></div>
           </div>
           <div>
             <label for="f-sheet">📊 Google Sheet Auto-Save URL (ફ્રી, વૈકલ્પિક)</label>
@@ -865,6 +905,161 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         saveJson(STORAGE_LEADS, leads);
         renderLeads();
         showToast('🗑️ બધી ટેસ્ટ લીડ્સ સાફ થઈ ગઈ.');
+      });
+
+      // Easy Price Builder: Quick Add + One-Tap Chips + Gujarati Voice Mic
+      function appendServiceLine(line) {
+        const clean = String(line || '').trim();
+        if (!clean) return;
+        const cur = fServices.value.trim();
+        fServices.value = cur ? (cur + '\n' + clean) : clean;
+        readForm();
+      }
+
+      document.getElementById('btn-srv-add').addEventListener('click', () => {
+        const nm = document.getElementById('q-srv-name').value.trim();
+        const pr = document.getElementById('q-srv-price').value.trim();
+        if (!nm) { showToast('પહેલાં સર્વિસ કે પ્રોડક્ટનું નામ લખો.'); return; }
+        const formatted = pr ? `${nm}: ${pr.includes('₹') ? pr : '₹' + pr}` : nm;
+        appendServiceLine(formatted);
+        document.getElementById('q-srv-name').value = '';
+        document.getElementById('q-srv-price').value = '';
+        showToast('✅ નવી લાઇન ઉમેરાઈ ગઈ!');
+      });
+
+      document.querySelectorAll('.srv-quick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appendServiceLine(btn.dataset.txt);
+          showToast('✅ ઉમેરાઈ ગયું!');
+        });
+      });
+
+      document.getElementById('btn-srv-mic').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const b = document.getElementById('btn-srv-mic');
+        if (!SR) {
+          showToast('ℹ️ માઇક સપોર્ટ નથી — ઉપરના ખાનામાં લખીને ➕ ઉમેરો દબાવો.');
+          return;
+        }
+        try {
+          const rec = new SR();
+          rec.lang = 'gu-IN';
+          rec.interimResults = false;
+          b.textContent = '🔴 બોલો... સાંભળે છે';
+          rec.onresult = ev => {
+            const spoken = ev.results[0][0].transcript;
+            appendServiceLine(spoken);
+            showToast('🎙️ "' + spoken + '" ઉમેરાઈ ગયું!');
+          };
+          rec.onerror = () => showToast('🎙️ અવાજ સંભળાયો નહીં, ફરી પ્રયાસ કરો.');
+          rec.onend = () => { b.textContent = '🎙️ બોલીને ભાવ ઉમેરો'; };
+          rec.start();
+        } catch (_) {
+          b.textContent = '🎙️ બોલીને ભાવ ઉમેરો';
+        }
+      });
+
+      // Smart Location Helper: Reverse Geocode (lat, lon -> readable address)
+      async function fillAddressFromCoords(lat, lon) {
+        const cleanUrl = 'https://www.google.com/maps?q=' + lat + ',' + lon;
+        fMap.value = cleanUrl;
+        readForm();
+        try {
+          const res = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=gu,en&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon));
+          if (!res.ok) return;
+          const d = await res.json();
+          if (d && d.display_name) {
+            const parts = d.display_name.split(',').map(s => s.trim()).slice(0, 4).join(', ');
+            fCity.value = parts;
+            readForm();
+            showToast('📍 લોકેશન અને સરનામું બંને સેટ થઈ ગયા!');
+          }
+        } catch (_) {
+          showToast('📍 GPS મેપ લોકેશન સેટ થઈ ગયું!');
+        }
+      }
+
+      // Extract URL & Coordinates if user pastes WhatsApp location message
+      function parsePastedLocation(raw) {
+        const txt = String(raw || '').trim();
+        if (!txt) return;
+        const urlMatch = txt.match(/https?:\/\/[^\s]+/i);
+        if (urlMatch && urlMatch[0] !== txt) {
+          fMap.value = urlMatch[0];
+        }
+        const coordMatch = txt.match(/(?:@|q=|ll=|query=|place\/)(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/i) || txt.match(/(-?\d{1,2}\.\d{4,})[,\s]+(-?\d{1,3}\.\d{4,})/);
+        if (coordMatch) {
+          fillAddressFromCoords(coordMatch[1], coordMatch[2]);
+        } else if (urlMatch) {
+          readForm();
+          showToast('📍 Google Maps લિંક સેટ થઈ ગઈ!');
+        }
+      }
+
+      fMap.addEventListener('change', () => parsePastedLocation(fMap.value));
+      fMap.addEventListener('paste', () => setTimeout(() => parsePastedLocation(fMap.value), 60));
+
+      // 1. Live GPS Button
+      document.getElementById('btn-gps-loc').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('ℹ️ આ ફોન/બ્રાઉઝરમાં GPS સપોર્ટ નથી.');
+          return;
+        }
+        showToast('📡 તમારું GPS લોકેશન લઈ રહ્યું છે...');
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lon = pos.coords.longitude.toFixed(6);
+            fillAddressFromCoords(lat, lon);
+          },
+          () => showToast('⚠️ GPS પરમિશન આપો અથવા "સરનામું શોધો" વાપરો.'),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      // 2. Search short address -> pick exact location + auto-fill address & map link
+      document.getElementById('btn-search-loc').addEventListener('click', async () => {
+        const q = (fCity.value.trim() || fName.value.trim());
+        const box = document.getElementById('loc-results');
+        if (!q) {
+          showToast('પહેલાં ઉપર "સરનામું / વિસ્તાર" માં થોડુંક લખો (દા.ત. વરાછા સુરત).');
+          fCity.focus();
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px;">🔍 "' + escapeHtml(q) + '" શોધી રહ્યું છે...</div>';
+        try {
+          const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=4&accept-language=gu,en&q=' + encodeURIComponent(q));
+          const items = await res.json();
+          if (!items || !items.length) {
+            box.innerHTML = '<div style="font-size:12px;color:#fca5a5;padding:4px;">કોઈ લોકેશન મળ્યું નહીં — થોડું અલગ સરનામું (દા.ત. વિસ્તાર + શહેર) લખીને ફરી શોધો.</div>';
+            return;
+          }
+          box.innerHTML = items.map((it, idx) =>
+            `<button type="button" class="loc-item" data-idx="${idx}">📍 ${escapeHtml(it.display_name)}</button>`
+          ).join('');
+          box.querySelectorAll('.loc-item').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosen = items[Number(btn.dataset.idx)];
+              if (!chosen) return;
+              const shortAddr = chosen.display_name.split(',').map(s => s.trim()).slice(0, 4).join(', ');
+              fCity.value = shortAddr;
+              fMap.value = 'https://www.google.com/maps?q=' + chosen.lat + ',' + chosen.lon;
+              readForm();
+              box.classList.add('hidden');
+              showToast('✅ સરનામું અને Google Maps પિન બંને સેટ થઈ ગયા!');
+            });
+          });
+        } catch (_) {
+          box.innerHTML = '<div style="font-size:12px;color:#fca5a5;padding:4px;">ઇન્ટરનેટ ચેક કરો અથવા સીધી Google Maps લિંક પેસ્ટ કરો.</div>';
+        }
+      });
+
+      // 3. Test Map Pin button
+      document.getElementById('btn-test-map').addEventListener('click', () => {
+        readForm();
+        const url = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
+        window.open(url, '_blank', 'noopener');
       });
 
       fillForm();
