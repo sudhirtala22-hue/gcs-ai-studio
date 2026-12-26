@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCS QR Poster Studio — 24×7 AI સહાયક પોસ્ટર</title>
+  <style>
+    :root {
+      --bg: #0c0b16;
+      --surface: #151426;
+      --surface-2: #1e1c36;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f4fb;
+      --muted: #a6a3c2;
+      --accent: #8b5cf6;
+      --accent-2: #f59e0b;
+      --success: #10b981;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.16), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(12, 11, 22, 0.86);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #8b5cf6, #f59e0b);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.28); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #f59e0b);
+      border: none;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.32);
+    }
+
+    .btn-green {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: none;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: grid;
+      grid-template-columns: minmax(320px, 470px) minmax(320px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(21, 20, 38, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+
+    .chip {
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover, .chip.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(245, 158, 11, 0.35));
+      border-color: #fbbf24;
+      color: #fff;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12px;
+      color: #c8c5df;
+      font-weight: 600;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      background: #0f0e1c;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: #a78bfa;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .theme-btn {
+      border: 1.5px solid var(--border);
+      background: #100f1e;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .theme-btn.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .action-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 16px;
+    }
+
+    .action-stack .full { grid-column: 1 / -1; justify-content: center; }
+
+    .tip-box {
+      margin-top: 14px;
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #a7f3d0;
+    }
+
+    /* Preview Stage */
+    .preview-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-meta {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .size-pill {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .size-pill button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .size-pill button.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* THE PRINTABLE POSTER */
+    .poster-frame {
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 148 / 210; /* Exact A5 / A4 ISO ratio */
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 22px 18px;
+      transition: all 0.25s ease;
+    }
+
+    /* Poster Themes */
+    .poster-frame.theme-royal {
+      background: linear-gradient(160deg, #101734 0%, #1c133b 52%, #0e1328 100%);
+      color: #ffffff;
+      border: 3px solid #eab308;
+      --p-accent: #fbbf24;
+      --p-accent-soft: rgba(251, 191, 36, 0.14);
+      --p-accent-border: rgba(251, 191, 36, 0.45);
+      --p-card: rgba(255, 255, 255, 0.07);
+      --p-sub: #cbd5e1;
+      --p-badge-bg: linear-gradient(90deg, #f59e0b, #fbbf24);
+      --p-badge-text: #14111f;
+    }
+
+    .poster-frame.theme-white {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      color: #0f172a;
+      border: 3px solid #1d4ed8;
+      --p-accent: #1d4ed8;
+      --p-accent-soft: #eff6ff;
+      --p-accent-border: #bfdbfe;
+      --p-card: #f1f5f9;
+      --p-sub: #475569;
+      --p-badge-bg: linear-gradient(90deg, #1d4ed8, #4f46e5);
+      --p-badge-text: #ffffff;
+    }
+
+    .poster-frame.theme-emerald {
+      background: linear-gradient(160deg, #062b24 0%, #0b3b31 55%, #05201b 100%);
+      color: #f0fdf4;
+      border: 3px solid #34d399;
+      --p-accent: #34d399;
+      --p-accent-soft: rgba(52, 211, 153, 0.13);
+      --p-accent-border: rgba(52, 211, 153, 0.42);
+      --p-card: rgba(255, 255, 255, 0.07);
+      --p-sub: #bbf7d0;
+      --p-badge-bg: linear-gradient(90deg, #10b981, #34d399);
+      --p-badge-text: #04221c;
+    }
+
+    .poster-frame.theme-rose {
+      background: linear-gradient(160deg, #270e1f 0%, #3b122b 55%, #1d0a17 100%);
+      color: #fff1f2;
+      border: 3px solid #fb7185;
+      --p-accent: #fda4af;
+      --p-accent-soft: rgba(251, 113, 133, 0.15);
+      --p-accent-border: rgba(251, 113, 133, 0.45);
+      --p-card: rgba(255, 255, 255, 0.07);
+      --p-sub: #fecdd3;
+      --p-badge-bg: linear-gradient(90deg, #e11d48, #fb7185);
+      --p-badge-text: #ffffff;
+    }
+
+    .poster-inner-border {
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed var(--p-accent-border);
+      border-radius: 15px;
+      pointer-events: none;
+    }
+
+    .poster-top {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--p-badge-bg);
+      color: var(--p-badge-text);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .poster-shop-name {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.22;
+      margin-bottom: 3px;
+    }
+
+    .poster-shop-sub {
+      font-size: 12px;
+      color: var(--p-sub);
+      font-weight: 500;
+    }
+
+    .poster-headline-box {
+      margin-top: 12px;
+      background: var(--p-accent-soft);
+      border: 1.5px solid var(--p-accent-border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .poster-headline {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--p-accent);
+      line-height: 1.3;
+    }
+
+    .poster-offer {
+      font-size: 11.5px;
+      margin-top: 3px;
+      font-weight: 600;
+      opacity: 0.95;
+    }
+
+    /* QR Center Block */
+    .qr-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 12px 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    .qr-card {
+      background: #ffffff;
+      padding: 13px;
+      border-radius: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      border: 3px solid var(--p-accent);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    #qrCanvas {
+      width: 178px;
+      height: 178px;
+      display: block;
+      image-rendering: pixelated;
+    }
+
+    .qr-caption {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* 3 Features */
+    .poster-features {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .feat-item {
+      background: var(--p-card);
+      border: 1px solid var(--p-accent-border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Footer */
+    .poster-footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--p-accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      position: relative;
+      z-index: 2;
+      gap: 8px;
+    }
+
+    .poster-wa {
+      font-weight: 700;
+      color: var(--p-accent);
+    }
+
+    .poster-credit {
+      font-size: 10.5px;
+      color: var(--p-sub);
+      text-align: right;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #10b981;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 99;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* PRINT MEDIA STYLES */
+    @media print {
+      @page {
+        margin: 8mm;
+        size: auto;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .topbar, .controls-col, .preview-meta, .toast {
+        display: none !important;
+      }
+      .workspace {
+        display: block !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .preview-stage {
+        margin: 0 auto !important;
+      }
+      .poster-frame {
+        max-width: 100% !important;
+        width: 148mm !important;
+        height: 210mm !important;
+        margin: 0 auto !important;
+        box-shadow: none !important;
+        border-radius: 10px !important;
+        page-break-inside: avoid;
+      }
+      body.print-a4 .poster-frame {
+        width: 190mm !important;
+        height: 270mm !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🪧</div>
+      <div>
+        <h1>GCS QR Poster Studio</h1>
+        <p>દુકાનદારને ગિફ્ટમાં આપી શકાય તેવું પ્રિન્ટેબલ 24×7 AI QR સ્ટેન્ડી</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-green" id="btnDownloadPngTop">📸 PNG ડાઉનલોડ</button>
+      <button class="btn btn-primary" id="btnPrintTop">🖨️ પ્રિન્ટ / PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Controls Column -->
+    <section class="panel controls-col">
+      <div class="panel-title">⚡ 1-ક્લિક દુકાન ટેમ્પલેટ</div>
+      <p class="panel-sub">નીચેથી દુકાનનો પ્રકાર પસંદ કરો, નામ અને AI લિંક બદલો — પોસ્ટર તરત જ અપડેટ થઈ જશે:</p>
+
+      <div class="preset-row" id="presetRow">
+        <button class="chip active" data-preset="optical">👓 ઓપ્ટિકલ</button>
+        <button class="chip" data-preset="dental">🦷 ડેન્ટલ ક્લિનિક</button>
+        <button class="chip" data-preset="salon">💇 બ્યુટી સલૂન</button>
+        <button class="chip" data-preset="coaching">📚 કોચિંગ ક્લાસ</button>
+        <button class="chip" data-preset="jewelry">🏪 જ્વેલરી / કપડાં</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="shopName">દુકાન / બિઝનેસનું નામ</label>
+          <input id="shopName" type="text" value="શ્રીજી ઓપ્ટિકલ & આઈ કેર" />
+        </div>
+
+        <div class="field">
+          <label for="shopSub">વિસ્તાર / ટેગલાઇન</label>
+          <input id="shopSub" type="text" value="કાપોદ્રા / વરાછા રોડ, સુરત" />
+        </div>
+
+        <div class="field">
+          <label for="shopPhone">WhatsApp / ફોન નંબર</label>
+          <input id="shopPhone" type="text" value="+91 98250 12345" />
+        </div>
+
+        <div class="field full">
+          <label for="headline">મુખ્ય હેડલાઇન</label>
+          <input id="headline" type="text" value="24×7 AI સહાયક માટે સ્કેન કરો" />
+        </div>
+
+        <div class="field full">
+          <label for="offerText">ખાસ ઓફર / આકર્ષણ લાઇન</label>
+          <input id="offerText" type="text" value="🎁 ફ્રી આંખની તપાસ + બ્લુ-કટ ચશ્મા પર 20% છૂટ!" />
+        </div>
+
+        <div class="field full">
+          <label for="qrUrl">AI ચેટબોટની લિંક (આ લિંકનો અસલી QR કોડ બનશે)</label>
+          <input id="qrUrl" type="url" value="https://alockoptical-hub.github.io/Custom-ai-off/" />
+        </div>
+
+        <div class="field full">
+          <label for="feat1">ફાયદો 1</label>
+          <input id="feat1" type="text" value="⚡ તરત જ બધા ભાવ અને નવી ઓફરો જાણો" />
+        </div>
+        <div class="field full">
+          <label for="feat2">ફાયદો 2</label>
+          <input id="feat2" type="text" value="📅 1-ક્લિકમાં ફ્રી ચેકઅપ / એપોઇન્ટમેન્ટ બુક કરો" />
+        </div>
+        <div class="field full">
+          <label for="feat3">ફાયદો 3</label>
+          <input id="feat3" type="text" value="📍 દુકાનનો સમય, એડ્રેસ અને ડાયરેક્ટ WhatsApp સપોર્ટ" />
+        </div>
+
+        <div class="field full">
+          <label for="creditText">નીચેની ક્રેડિટ લાઇન (તમારું નામ/બ્રાન્ડ)</label>
+          <input id="creditText" type="text" value="Powered by GCS Smart AI" />
+        </div>
+
+        <div class="field full">
+          <label>પોસ્ટરની કલર થીમ પસંદ કરો</label>
+          <div class="theme-grid" id="themeGrid">
+            <button class="theme-btn active" data-theme="royal">
+              <span class="swatch" style="background:linear-gradient(135deg,#101734,#fbbf24)"></span>
+              Royal Navy & Gold
+            </button>
+            <button class="theme-btn" data-theme="white">
+              <span class="swatch" style="background:linear-gradient(135deg,#ffffff,#1d4ed8)"></span>
+              White Print-Saver
+            </button>
+            <button class="theme-btn" data-theme="emerald">
+              <span class="swatch" style="background:linear-gradient(135deg,#062b24,#34d399)"></span>
+              Emerald Luxury
+            </button>
+            <button class="theme-btn" data-theme="rose">
+              <span class="swatch" style="background:linear-gradient(135deg,#270e1f,#fb7185)"></span>
+              Rose Boutique
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-stack">
+        <button class="btn btn-green" id="btnDownloadPng">📸 PNG ડાઉનલોડ (HD)</button>
+        <button class="btn btn-primary" id="btnPrint">🖨️ પ્રિન્ટ / PDF સેવ</button>
+        <button class="btn full" id="btnCopyGiftMsg">💬 દુકાનદારને WhatsApp પર મોકલવાનો ગિફ્ટ મેસેજ કોપી કરો</button>
+      </div>
+
+      <div class="tip-box">
+        💡 <strong>વેચાણની પ્રો-ટિપ:</strong> આ પોસ્ટરની A5 સાઈઝમાં કલર પ્રિન્ટ (₹15–₹20) કઢાવીને એક્રેલિક સ્ટેન્ડમાં મૂકી દુકાનદારને ફ્રી ગિફ્ટ આપશો, તો ડીલ ક્લોઝ થવાના ચાન્સ ડબલ થઈ જશે!
+      </div>
+    </section>
+
+    <!-- Live Poster Preview -->
+    <section class="preview-stage">
+      <div class="preview-meta">
+        <span>👁️ લાઇવ પ્રિન્ટ પ્રિવ્યુ (સ્કેનેબલ QR)</span>
+        <div class="size-pill" id="sizePill">
+          <button class="active" data-size="a5">A5 કાઉન્ટર સ્ટેન્ડ</button>
+          <button data-size="a4">A4 વોલ પોસ્ટર</button>
+        </div>
+      </div>
+
+      <article class="poster-frame theme-royal" id="posterFrame">
+        <div class="poster-inner-border"></div>
+
+        <div class="poster-top">
+          <div class="live-pill">✨ 24×7 SMART AI ASSISTANT</div>
+          <div class="poster-shop-name" id="pShopName">શ્રીજી ઓપ્ટિકલ & આઈ કેર</div>
+          <div class="poster-shop-sub" id="pShopSub">કાપોદ્રા / વરાછા રોડ, સુરત</div>
+
+          <div class="poster-headline-box">
+            <div class="poster-headline" id="pHeadline">24×7 AI સહાયક માટે સ્કેન કરો</div>
+            <div class="poster-offer" id="pOffer">🎁 ફ્રી આંખની તપાસ + બ્લુ-કટ ચશ્મા પર 20% છૂટ!</div>
+          </div>
+        </div>
+
+        <div class="qr-section">
+          <div class="qr-card">
+            <canvas id="qrCanvas" width="220" height="220"></canvas>
+            <div class="qr-caption">📱 કેમેરા અથવા Google Lens થી સ્કેન કરો</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="poster-features">
+            <div class="feat-item" id="pFeat1">⚡ તરત જ બધા ભાવ અને નવી ઓફરો જાણો</div>
+            <div class="feat-item" id="pFeat2">📅 1-ક્લિકમાં ફ્રી ચેકઅપ / એપોઇન્ટમેન્ટ બુક કરો</div>
+            <div class="feat-item" id="pFeat3">📍 દુકાનનો સમય, એડ્રેસ અને ડાયરેક્ટ WhatsApp સપોર્ટ</div>
+          </div>
+
+          <div class="poster-footer">
+            <div class="poster-wa" id="pPhone">📞 +91 98250 12345</div>
+            <div class="poster-credit" id="pCredit">Powered by GCS Smart AI</div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">કોપી થઈ ગયું!</div>
+
+  <script>
+    /* =========================================================================
+       100% SELF-CONTAINED ISO/IEC 18004 QR CODE ENCODER (BYTE MODE, ECC-M, V1-V10)
+       Zero external CDN dependencies — genuinely scannable by any phone camera.
+       ========================================================================= */
+    const MiniQR = (function () {
+      const GF_EXP = new Uint8Array(512);
+      const GF_LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        GF_EXP[i] = x;
+        GF_LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+      function gfMul(a, b) {
+        return a === 0 || b === 0 ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+      }
+
+      function rsPoly(deg) {
+        let poly = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          const factor = GF_EXP[i];
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], factor);
+          }
+          poly = next;
+        }
+        return poly;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 1; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version 1..10 tables for ECC Level M
+      const VERSIONS = [
+        null,
+        { cap: 14, totalData: 16, ecPerBlock: 10, blocks: [[1, 16]], align: [] },
+        { cap: 26, totalData: 28, ecPerBlock: 16, blocks: [[1, 28]], align: [6, 18] },
+        { cap: 42, totalData: 44, ecPerBlock: 26, blocks: [[1, 44]], align: [6, 22] },
+        { cap: 62, totalData: 64, ecPerBlock: 18, blocks: [[2, 32]], align: [6, 26] },
+        { cap: 84, totalData: 86, ecPerBlock: 24, blocks: [[2, 43]], align: [6, 30] },
+        { cap: 106, totalData: 108, ecPerBlock: 16, blocks: [[4, 27]], align: [6, 34] },
+        { cap: 122, totalData: 124, ecPerBlock: 18, blocks: [[4, 31]], align: [6, 22, 38] },
+        { cap: 152, totalData: 154, ecPerBlock: 22, blocks: [[2, 38], [2, 39]], align: [6, 24, 42] },
+        { cap: 180, totalData: 182, ecPerBlock: 22, blocks: [[3, 36], [2, 37]], align: [6, 26, 46] },
+        { cap: 213, totalData: 216, ecPerBlock: 26, blocks: [[4, 43], [1, 44]], align: [6, 28, 50] }
+      ];
+
+      function utf8Bytes(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return Array.from(new TextEncoder().encode(str));
+        }
+        const out = [];
+        for (let i = 0; i < str.length; i++) {
+          let c = str.charCodeAt(i);
+          if (c < 0x80) out.push(c);
+          else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+          else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+        return out;
+      }
+
+      function bchFormat(mask) {
+        // ECC Level M = 00 (binary)
+        const data = (0 << 3) | mask;
+        let d = data << 10;
+        for (let i = 4; i >= 0; i--) {
+          if (d & (1 << (i + 10))) d ^= 0x537 << i;
+        }
+        return ((data << 10) | d) ^ 0x5412;
+      }
+
+      function bchVersion(ver) {
+        let d = ver << 12;
+        for (let i = 5; i >= 0; i--) {
+          if (d & (1 << (i + 12))) d ^= 0x1f25 << i;
+        }
+        return (ver << 12) | d;
+      }
+
+      function makeMatrix(text) {
+        const bytes = utf8Bytes(text || 'https://example.com').slice(0, 213);
+        let ver = 1;
+        while (ver < 10 && bytes.length > VERSIONS[ver].cap) ver++;
+        const spec = VERSIONS[ver];
+        const size = ver * 4 + 17;
+
+        // Build bitstream
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+
+        const maxBits = spec.totalData * 8;
+        const term = Math.min(4, maxBits - bits.length);
+        for (let i = 0; i < term; i++) bits.push(0);
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCW = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataCW.push(v);
+        }
+        const pads = [0xec, 0x11];
+        let pIdx = 0;
+        while (dataCW.length < spec.totalData) {
+          dataCW.push(pads[pIdx % 2]);
+          pIdx++;
+        }
+
+        // Split into RS blocks & interleave
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (const [count, len] of spec.blocks) {
+          for (let i = 0; i < count; i++) {
+            const blk = Uint8Array.from(dataCW.slice(offset, offset + len));
+            offset += len;
+            dataBlocks.push(blk);
+            ecBlocks.push(rsEncode(blk, spec.ecPerBlock));
+          }
+        }
+
+        const finalCW = [];
+        const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
+        for (let i = 0; i < maxDataLen; i++) {
+          for (const b of dataBlocks) if (i < b.length) finalCW.push(b[i]);
+        }
+        for (let i = 0; i < spec.ecPerBlock; i++) {
+          for (const b of ecBlocks) finalCW.push(b[i]);
+        }
+
+        // Build base matrix + function mask
+        const modules = Array.from({ length: size }, () => new Int8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, val) => {
+          if (r < 0 || r >= size || c < 0 || c >= size) return;
+          modules[r][c] = val ? 1 : 0;
+          isFunc[r][c] = 1;
+        };
+
+        // Finder patterns + separators
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || r >= size || c < 0 || c >= size) continue;
+              const on =
+                (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+              setFunc(r, c, on);
+            }
+          }
+        };
+        drawFinder(0, 0);
+        drawFinder(0, size - 7);
+        drawFinder(size - 7, 0);
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          setFunc(6, i, i % 2 === 0);
+          setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Alignment patterns
+        const align = spec.align;
+        for (let i = 0; i < align.length; i++) {
+          for (let j = 0; j < align.length; j++) {
+            if ((i === 0 && j === 0) || (i === 0 && j === align.length - 1) || (i === align.length - 1 && j === 0)) continue;
+            const cr = align[i], cc = align[j];
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const on = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setFunc(cr + dr, cc + dc, on);
+              }
+            }
+          }
+        }
+
+        // Reserve format info areas
+        for (let i = 0; i < 9; i++) {
+          if (i !== 6) {
+            setFunc(8, i, 0);
+            setFunc(i, 8, 0);
+          }
+        }
+        for (let i = 0; i < 8; i++) {
+          setFunc(8, size - 1 - i, 0);
+          setFunc(size - 1 - i, 8, 0);
+        }
+        setFunc(size - 8, 8, 1); // Dark module
+
+        // Version info (V7+)
+        if (ver >= 7) {
+          const vBits = bchVersion(ver);
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >>> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = size - 11 + (i % 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        // Place data bits (zig-zag)
+        const allBits = [];
+        for (const cw of finalCW) {
+          for (let i = 7; i >= 0; i--) allBits.push((cw >>> i) & 1);
+        }
+
+        let bitIdx = 0;
+        let upward = true;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            const r = upward ? size - 1 - vert : vert;
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              if (!isFunc[r][c]) {
+                modules[r][c] = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+              }
+            }
+          }
+          upward = !upward;
+        }
+
+        // Choose best mask (0..7)
+        const maskFns = [
+          (r, c) => (r + c) % 2 === 0,
+          (r, c) => r % 2 === 0,
+          (r, c) => c % 3 === 0,
+          (r, c) => (r + c) % 3 === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        function applyFormat(mat, mask) {
+          const fmt = bchFormat(mask);
+          // Around top-left
+          for (let i = 0; i <= 5; i++) mat[8][i] = (fmt >>> (14 - i)) & 1;
+          mat[8][7] = (fmt >>> 8) & 1;
+          mat[8][8] = (fmt >>> 7) & 1;
+          mat[7][8] = (fmt >>> 6) & 1;
+          for (let i = 0; i <= 5; i++) mat[5 - i][8] = (fmt >>> (5 - i)) & 1;
+          // Bottom-left & top-right
+          for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = (fmt >>> (14 - i)) & 1;
+          for (let i = 0; i < 8; i++) mat[8][size - 8 + i] = (fmt >>> (7 - i)) & 1;
+        }
+
+        function penalty(mat) {
+          let score = 0;
+          // Rule 1: runs of 5+
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (mat[r][c] === mat[r][c - 1]) run++;
+              else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (mat[r][c] === mat[r - 1][c]) run++;
+              else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+            }
+            if (run >= 5) score += 3 + (run - 5);
+          }
+          // Rule 2: 2x2 blocks
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = mat[r][c];
+              if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) score += 3;
+            }
+          }
+          return score;
+        }
+
+        let bestMat = null;
+        let bestScore = Infinity;
+        for (let m = 0; m < 8; m++) {
+          const clone = modules.map(row => Int8Array.from(row));
+          const fn = maskFns[m];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+              if (!isFunc[r][c] && fn(r, c)) clone[r][c] ^= 1;
+            }
+          }
+          applyFormat(clone, m);
+          const sc = penalty(clone);
+          if (sc < bestScore) {
+            bestScore = sc;
+            bestMat = clone;
+          }
+        }
+        return { size, modules: bestMat };
+      }
+
+      function drawToCanvas(canvas, text, darkColor = '#0f172a', lightColor = '#ffffff') {
+        const { size, modules } = makeMatrix(text);
+        const quiet = 4;
+        const total = size + quiet * 2;
+        const px = Math.max(4, Math.floor(canvas.width / total));
+        const actualSize = px * total;
+        const offset = Math.floor((canvas.width - actualSize) / 2);
+
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = lightColor;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = darkColor;
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (modules[r][c]) {
+              ctx.fillRect(offset + (c + quiet) * px, offset + (r + quiet) * px, px, px);
+            }
+          }
+        }
+      }
+
+      return { makeMatrix, drawToCanvas };
+    })();
+
+    /* =========================================================================
+       PRESETS & LIVE STATE
+       ========================================================================= */
+    const PRESETS = {
+      optical: {
+        shopName: 'શ્રીજી ઓપ્ટિકલ & આઈ કેર',
+        shopSub: 'કાપોદ્રા / વરાછા રોડ, સુરત',
+        shopPhone: '+91 98250 12345',
+        headline: '24×7 AI સહાયક માટે સ્કેન કરો',
+        offerText: '🎁 ફ્રી કમ્પ્યુટરાઇઝ્ડ આંખની તપાસ + બ્લુ-કટ ચશ્મા પર 20% છૂટ!',
+        qrUrl: 'https://alockoptical-hub.github.io/Custom-ai-off/',
+        feat1: '⚡ તરત જ બધી ફ્રેમ, લેન્સના ભાવ અને ઓફરો જાણો',
+        feat2: '📅 1-ક્લિકમાં ફ્રી આંખની તપાસનો સમય બુક કરો',
+        feat3: '📍 દુકાનનો સમય, એડ્રેસ અને ડાયરેક્ટ WhatsApp સપોર્ટ',
+        theme: 'royal'
+      },
+      dental: {
+        shopName: 'સ્માઈલ કેર ડેન્ટલ ક્લિનિક',
+        shopSub: 'અડાજણ / પાલ રોડ, સુરત',
+        shopPhone: '+91 98250 55443',
+        headline: '24×7 AI સહાયક માટે સ્કેન કરો',
+        offerText: '🦷 ફ્રી ડેન્ટલ ચેકઅપ + સ્કેલિંગ & પોલિશિંગ પર ખાસ છૂટ!',
+        qrUrl: 'https://alockoptical-hub.github.io/Custom-ai-off/',
+        feat1: '⚡ રૂટ કેનાલ, ક્લિનિંગ અને ઈમ્પ્લાન્ટનો અંદાજિત ખર્ચ જાણો',
+        feat2: '📅 લાઇનમાં ઊભા રહ્યા વગર 1-ક્લિકમાં એપોઇન્ટમેન્ટ બુક કરો',
+        feat3: '📍 ડોક્ટરનો સમય, ઈમરજન્સી કોન્ટેક્ટ અને WhatsApp સપોર્ટ',
+        theme: 'emerald'
+      },
+      salon: {
+        shopName: 'ગ્લેમર હેર & બ્યુટી સ્ટુડિયો',
+        shopSub: 'વેસુ / પીપલોદ, સુરત',
+        shopPhone: '+91 98980 22334',
+        headline: '24×7 AI સહાયક માટે સ્કેન કરો',
+        offerText: '✨ બ્રાઇડલ પેકેજ અને હેર સ્પા પર ફ્લેટ 25% ઓફ!',
+        qrUrl: 'https://alockoptical-hub.github.io/Custom-ai-off/',
+        feat1: '⚡ હેર કટ, સ્પા, ફેશિયલ અને બ્રાઇડલ રેટ કાર્ડ જુઓ',
+        feat2: '📅 તમારો મનપસંદ સ્લોટ 30 સેકન્ડમાં બુક કરો',
+        feat3: '📍 સ્ટુડિયો લોકેશન, સમય અને ડાયરેક્ટ WhatsApp ચેટ',
+        theme: 'rose'
+      },
+      coaching: {
+        shopName: 'સફળતા એકેડેમી & ક્લાસિસ',
+        shopSub: 'કતારગામ / ડભોલી, સુરત',
+        shopPhone: '+91 97250 88991',
+        headline: '24×7 AI સહાયક માટે સ્કેન કરો',
+        offerText: '🎓 નવી બેચ માટે 3 દિવસના ફ્રી ડેમો લેક્ચર બુક કરો!',
+        qrUrl: 'https://alockoptical-hub.github.io/Custom-ai-off/',
+        feat1: '⚡ ધોરણ 9 થી 12, NEET/JEE બેચ અને ફી ની પૂરી માહિતી',
+        feat2: '📅 1-ક્લિકમાં ફ્રી ડેમો ક્લાસ અને કાઉન્સેલિંગ બુક કરો',
+        feat3: '📍 ક્લાસનો સમય, સરનામું અને પેરેન્ટ્સ WhatsApp સપોર્ટ',
+        theme: 'white'
+      },
+      jewelry: {
+        shopName: 'શુભમ સિલ્ક & એથનિક શોરૂમ',
+        shopSub: 'ઘોડદોડ રોડ, સુરત',
+        shopPhone: '+91 98251 77665',
+        headline: '24×7 AI સહાયક માટે સ્કેન કરો',
+        offerText: '🎉 લગ્ન સીઝન સ્પેશિયલ: નવા કલેક્શન પર 15% ઇન્સ્ટન્ટ છૂટ!',
+        qrUrl: 'https://alockoptical-hub.github.io/Custom-ai-off/',
+        feat1: '⚡ સાડી, ચણિયાચોળી અને ડિઝાઇનર કલેક્શનની રેન્જ જાણો',
+        feat2: '📅 WhatsApp પર તરત જ લેટેસ્ટ ફોટા અને વીડિયો મંગાવો',
+        feat3: '📍 શોરૂમનો સમય, લોકેશન અને પર્સનલ શોપિંગ સ્લોટ બુક કરો',
+        theme: 'royal'
+      }
+    };
+
+    const THEMES = {
+      royal: {
+        bg1: '#101734', bg2: '#1c133b', border: '#eab308', accent: '#fbbf24',
+        text: '#ffffff', sub: '#cbd5e1', cardBg: 'rgba(255,255,255,0.08)',
+        cardBorder: 'rgba(251,191,36,0.45)', pillBg: '#f59e0b', pillText: '#14111f'
+      },
+      white: {
+        bg1: '#ffffff', bg2: '#f8fafc', border: '#1d4ed8', accent: '#1d4ed8',
+        text: '#0f172a', sub: '#475569', cardBg: '#f1f5f9',
+        cardBorder: '#bfdbfe', pillBg: '#1d4ed8', pillText: '#ffffff'
+      },
+      emerald: {
+        bg1: '#062b24', bg2: '#0b3b31', border: '#34d399', accent: '#34d399',
+        text: '#f0fdf4', sub: '#bbf7d0', cardBg: 'rgba(255,255,255,0.08)',
+        cardBorder: 'rgba(52,211,153,0.45)', pillBg: '#10b981', pillText: '#04221c'
+      },
+      rose: {
+        bg1: '#270e1f', bg2: '#3b122b', border: '#fb7185', accent: '#fda4af',
+        text: '#fff1f2', sub: '#fecdd3', cardBg: 'rgba(255,255,255,0.08)',
+        cardBorder: 'rgba(251,113,133,0.45)', pillBg: '#e11d48', pillText: '#ffffff'
+      }
+    };
+
+    let currentTheme = 'royal';
+
+    const els = {
+      shopName: document.getElementById('shopName'),
+      shopSub: document.getElementById('shopSub'),
+      shopPhone: document.getElementById('shopPhone'),
+      headline: document.getElementById('headline'),
+      offerText: document.getElementById('offerText'),
+      qrUrl: document.getElementById('qrUrl'),
+      feat1: document.getElementById('feat1'),
+      feat2: document.getElementById('feat2'),
+      feat3: document.getElementById('feat3'),
+      creditText: document.getElementById('creditText'),
+      posterFrame: document.getElementById('posterFrame'),
+      qrCanvas: document.getElementById('qrCanvas'),
+      pShopName: document.getElementById('pShopName'),
+      pShopSub: document.getElementById('pShopSub'),
+      pHeadline: document.getElementById('pHeadline'),
+      pOffer: document.getElementById('pOffer'),
+      pFeat1: document.getElementById('pFeat1'),
+      pFeat2: document.getElementById('pFeat2'),
+      pFeat3: document.getElementById('pFeat3'),
+      pPhone: document.getElementById('pPhone'),
+      pCredit: document.getElementById('pCredit'),
+      toast: document.getElementById('toast')
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      setTimeout(() => els.toast.classList.remove('show'), 2600);
+    }
+
+    function updatePoster() {
+      els.pShopName.textContent = els.shopName.value.trim() || 'તમારી દુકાનનું નામ';
+      els.pShopSub.textContent = els.shopSub.value.trim();
+      els.pHeadline.textContent = els.headline.value.trim() || '24×7 AI સહાયક માટે સ્કેન કરો';
+      els.pOffer.textContent = els.offerText.value.trim();
+      els.pOffer.style.display = els.offerText.value.trim() ? 'block' : 'none';
+      els.pFeat1.textContent = els.feat1.value.trim();
+      els.pFeat2.textContent = els.feat2.value.trim();
+      els.pFeat3.textContent = els.feat3.value.trim();
+      els.pPhone.textContent = els.shopPhone.value.trim() ? '📞 ' + els.shopPhone.value.trim() : '';
+      els.pCredit.textContent = els.creditText.value.trim();
+
+      const url = els.qrUrl.value.trim() || 'https://alockoptical-hub.github.io/Custom-ai-off/';
+      MiniQR.drawToCanvas(els.qrCanvas, url, '#0f172a', '#ffffff');
+    }
+
+    function setTheme(themeKey) {
+      currentTheme = themeKey;
+      els.posterFrame.className = 'poster-frame theme-' + themeKey;
+      document.querySelectorAll('#themeGrid .theme-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.theme === themeKey);
+      });
+    }
+
+    // Bind inputs
+    ['shopName', 'shopSub', 'shopPhone', 'headline', 'offerText', 'qrUrl', 'feat1', 'feat2', 'feat3', 'creditText']
+      .forEach(id => els[id].addEventListener('input', updatePoster));
+
+    // Presets
+    document.querySelectorAll('#presetRow .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        els.shopName.value = p.shopName;
+        els.shopSub.value = p.shopSub;
+        els.shopPhone.value = p.shopPhone;
+        els.headline.value = p.headline;
+        els.offerText.value = p.offerText;
+        els.qrUrl.value = p.qrUrl;
+        els.feat1.value = p.feat1;
+        els.feat2.value = p.feat2;
+        els.feat3.value = p.feat3;
+        setTheme(p.theme);
+        updatePoster();
+      });
+    });
+
+    // Themes
+    document.querySelectorAll('#themeGrid .theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => setTheme(btn.dataset.theme));
+    });
+
+    // Size toggle
+    document.querySelectorAll('#sizePill button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sizePill button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.body.classList.toggle('print-a4', btn.dataset.size === 'a4');
+      });
+    });
+
+    // Print
+    function triggerPrint() {
+      window.print();
+    }
+    document.getElementById('btnPrint').addEventListener('click', triggerPrint);
+    document.getElementById('btnPrintTop').addEventListener('click', triggerPrint);
+
+    // High-Res Print-Ready PNG Export (1240 x 1754 px — A5 @ 212 DPI)
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapCentered(ctx, text, cx, y, maxW, lineH) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      lines.forEach((l, i) => ctx.fillText(l, cx, y + i * lineH));
+      return lines.length;
+    }
+
+    function downloadPosterPNG() {
+      const W = 1240, H = 1754;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d');
+      const t = THEMES[currentTheme] || THEMES.royal;
+      const font = "'Noto Sans Gujarati', 'Segoe UI', sans-serif";
+
+      // Background gradient
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, t.bg1);
+      grad.addColorStop(1, t.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer & inner borders
+      ctx.strokeStyle = t.border;
+      ctx.lineWidth = 14;
+      roundRect(ctx, 20, 20, W - 40, H - 40, 44);
+      ctx.stroke();
+
+      ctx.save();
+      ctx.setLineDash([14, 10]);
+      ctx.strokeStyle = t.cardBorder;
+      ctx.lineWidth = 3;
+      roundRect(ctx, 44, 44, W - 88, H - 88, 32);
+      ctx.stroke();
+      ctx.restore();
+
+      // Top Badge
+      ctx.fillStyle = t.pillBg;
+      roundRect(ctx, W / 2 - 220, 86, 440, 56, 28);
+      ctx.fill();
+      ctx.fillStyle = t.pillText;
+      ctx.font = 'bold 26px ' + font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✨ 24×7 SMART AI ASSISTANT', W / 2, 114);
+
+      // Shop Name
+      ctx.fillStyle = t.text;
+      ctx.font = 'bold 58px ' + font;
+      const nameLines = wrapCentered(ctx, els.shopName.value.trim() || 'તમારી દુકાનનું નામ', W / 2, 206, W - 150, 70);
+
+      // Shop Sub
+      const subY = 206 + nameLines * 70 + 6;
+      ctx.fillStyle = t.sub;
+      ctx.font = '500 30px ' + font;
+      ctx.fillText(els.shopSub.value.trim(), W / 2, subY);
+
+      // Headline & Offer Box
+      const boxY = subY + 48;
+      ctx.fillStyle = t.cardBg;
+      ctx.strokeStyle = t.cardBorder;
+      ctx.lineWidth = 3;
+      roundRect(ctx, 84, boxY, W - 168, 168, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = t.accent;
+      ctx.font = 'bold 46px ' + font;
+      ctx.fillText(els.headline.value.trim() || '24×7 AI સહાયક માટે સ્કેન કરો', W / 2, boxY + 62);
+
+      ctx.fillStyle = t.text;
+      ctx.font = '600 28px ' + font;
+      wrapCentered(ctx, els.offerText.value.trim(), W / 2, boxY + 124, W - 220, 36);
+
+      // QR White Card
+      const qrCardSize = 570;
+      const qrCardX = (W - qrCardSize) / 2;
+      const qrCardY = boxY + 216;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = t.accent;
+      ctx.lineWidth = 8;
+      roundRect(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize + 64, 38);
+      ctx.fill();
+      ctx.stroke();
+
+      // Render Crisp High-Res QR onto offscreen canvas
+      const qrOff = document.createElement('canvas');
+      qrOff.width = 500; qrOff.height = 500;
+      const url = els.qrUrl.value.trim() || 'https://alockoptical-hub.github.io/Custom-ai-off/';
+      MiniQR.drawToCanvas(qrOff, url, '#0f172a', '#ffffff');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(qrOff, qrCardX + 35, qrCardY + 26, 500, 500);
+      ctx.imageSmoothingEnabled = true;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 26px ' + font;
+      ctx.fillText('📱 કેમેરા અથવા Google Lens થી સ્કેન કરો', W / 2, qrCardY + qrCardSize + 24);
+
+      // 3 Feature Cards
+      const feats = [els.feat1.value.trim(), els.feat2.value.trim(), els.feat3.value.trim()];
+      let fy = qrCardY + qrCardSize + 108;
+      ctx.textAlign = 'left';
+      feats.forEach(f => {
+        if (!f) return;
+        ctx.fillStyle = t.cardBg;
+        ctx.strokeStyle = t.cardBorder;
+        ctx.lineWidth = 2.5;
+        roundRect(ctx, 84, fy, W - 168, 78, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = t.text;
+        ctx.font = '600 28px ' + font;
+        ctx.fillText(f, 114, fy + 40);
+        fy += 96;
+      });
+
+      // Footer line
+      const footY = H - 116;
+      ctx.strokeStyle = t.cardBorder;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(84, footY - 34);
+      ctx.lineTo(W - 84, footY - 34);
+      ctx.stroke();
+
+      ctx.fillStyle = t.accent;
+      ctx.font = 'bold 30px ' + font;
+      ctx.textAlign = 'left';
+      ctx.fillText('📞 ' + els.shopPhone.value.trim(), 84, footY + 6);
+
+      ctx.fillStyle = t.sub;
+      ctx.font = '500 26px ' + font;
+      ctx.textAlign = 'right';
+      ctx.fillText(els.creditText.value.trim(), W - 84, footY + 6);
+
+      const safeName = (els.shopName.value.trim() || 'ai-qr-poster').replace(/[^\w\u0A80-\u0AFF]+/g, '_').slice(0, 32);
+      const link = document.createElement('a');
+      link.download = safeName + '_AI_QR_Poster.png';
+      link.href = c.toDataURL('image/png');
+      link.click();
+      showToast('📸 હાઈ-ક્વોલિટી PNG પોસ્ટર ડાઉનલોડ થઈ ગયું!');
+    }
+
+    document.getElementById('btnDownloadPng').addEventListener('click', downloadPosterPNG);
+    document.getElementById('btnDownloadPngTop').addEventListener('click', downloadPosterPNG);
+
+    // Copy WhatsApp Gift Message
+    document.getElementById('btnCopyGiftMsg').addEventListener('click', () => {
+      const name = els.shopName.value.trim() || 'તમારી દુકાન';
+      const msg =
+        `નમસ્તે ભાઈ 🙏\n\n` +
+        `મેં "${name}" માટે એક ખાસ *24×7 AI સહાયક QR કાઉન્ટર પોસ્ટર* ગિફ્ટ તરીકે તૈયાર કર્યું છે (ઉપરનો ફોટો જુઓ).\n\n` +
+        `✅ આ QR કોડ સ્કેન કરતાં જ ગ્રાહકને રાત્રે પણ ભાવ, સમય, ઓફર અને એપોઇન્ટમેન્ટ બુકિંગની માહિતી મળી જશે — અને ગ્રાહકનો નંબર સીધો તમારા WhatsApp માં આવશે.\n\n` +
+        `આ પોસ્ટર તમારા કાઉન્ટર પર મૂકવા જેવું છે! જો પસંદ આવે તો 10 મિનિટમાં તમારો આખો AI બોટ લાઇવ કરી આપીશ. ક્યારે મળવા આવું?`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => showToast('💬 WhatsApp ગિફ્ટ મેસેજ કોપી થઈ ગયો!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('💬 WhatsApp ગિફ્ટ મેસેજ કોપી થઈ ગયો!');
+      }
+    });
+
+    // Initial render
+    updatePoster();
+  </script>
+</body>
+</html>
