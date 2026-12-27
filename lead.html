@@ -725,6 +725,7 @@
             <button type="button" id="btn-save-ocr-key" class="btn btn-sm btn-black">સેવ &amp; સ્કેન</button>
           </div>
         </div>
+        <div id="ocr-status" class="hidden" style="font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:8px;background:#f4f4f5;border:1px solid #d4d4d8;color:#111;word-break:break-word;"></div>
 
         <div style="display:grid;grid-template-columns:1fr 105px auto;gap:6px;margin-bottom:8px;">
           <input id="q-srv-name" type="text" placeholder="પ્રોડક્ટ / સર્વિસ" style="padding:9px 10px;font-size:13px;" />
@@ -1368,49 +1369,85 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         document.getElementById('f-scan-file').click();
       });
 
+      function setOcrStatus(msg, isErr) {
+        const el = document.getElementById('ocr-status');
+        if (!el) return;
+        if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
+        el.classList.remove('hidden');
+        el.style.background = isErr ? '#fef2f2' : '#f4f4f5';
+        el.style.borderColor = isErr ? '#fca5a5' : '#d4d4d8';
+        el.style.color = isErr ? '#991b1b' : '#111111';
+        el.textContent = msg;
+      }
+
+      async function prepareImageForOcr(file) {
+        // Try fast low-memory objectURL + canvas resize first; fallback to raw FileReader if unsupported format (e.g. HEIC)
+        try {
+          const objUrl = URL.createObjectURL(file);
+          try {
+            const b64 = await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onerror = () => reject(new Error('decode_failed'));
+              img.onload = () => {
+                try {
+                  const maxSide = 1100;
+                  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                  const c = document.createElement('canvas');
+                  c.width = Math.max(1, Math.round(img.width * scale));
+                  c.height = Math.max(1, Math.round(img.height * scale));
+                  const ctx = c.getContext('2d');
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(0, 0, c.width, c.height);
+                  ctx.drawImage(img, 0, 0, c.width, c.height);
+                  resolve(c.toDataURL('image/jpeg', 0.78).split(',')[1]);
+                } catch (err) { reject(err); }
+              };
+              img.src = objUrl;
+            });
+            return { b64, mime: 'image/jpeg' };
+          } finally {
+            URL.revokeObjectURL(objUrl);
+          }
+        } catch (_) {
+          const raw = await new Promise((resolve, reject) => {
+            const rd = new FileReader();
+            rd.onerror = () => reject(new Error('ફોટો વાંચવામાં ફાઇલ એરર'));
+            rd.onload = () => resolve(String(rd.result || ''));
+            rd.readAsDataURL(file);
+          });
+          const parts = raw.split(',');
+          return { b64: parts[1] || '', mime: file.type || 'image/jpeg' };
+        }
+      }
+
       document.getElementById('f-scan-file').addEventListener('change', async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         let key = '', chosen = 'auto';
         try {
-          key = localStorage.getItem(STORAGE_GKEY) || '';
+          key = (localStorage.getItem(STORAGE_GKEY) || '').trim();
           chosen = localStorage.getItem(STORAGE_GMODEL) || 'auto';
         } catch (_) {}
-        if (!key) return;
+        if (!key) {
+          setOcrStatus('⚠️ પહેલાં 🔑 Key બટન દબાવી API Key સેવ કરો.', true);
+          return;
+        }
         const scanBtn = document.getElementById('btn-scan-photo');
         scanBtn.textContent = '⏳ ફોટો વાંચે છે...';
+        setOcrStatus('⏳ 1/2 ફોટો તૈયાર થાય છે...', false);
         try {
-          // Auto-compress large phone photo to crisp 1200px JPEG (~120KB) for 4-second scan
-          const b64 = await new Promise((resolve, reject) => {
-            const rd = new FileReader();
-            rd.onerror = reject;
-            rd.onload = () => {
-              const img = new Image();
-              img.onerror = reject;
-              img.onload = () => {
-                const maxSide = 1200;
-                const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-                const c = document.createElement('canvas');
-                c.width = Math.max(1, Math.round(img.width * scale));
-                c.height = Math.max(1, Math.round(img.height * scale));
-                const ctx = c.getContext('2d');
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, c.width, c.height);
-                ctx.drawImage(img, 0, 0, c.width, c.height);
-                resolve(c.toDataURL('image/jpeg', 0.80).split(',')[1]);
-              };
-              img.src = rd.result;
-            };
-            rd.readAsDataURL(file);
-          });
+          const prepared = await prepareImageForOcr(file);
+          if (!prepared.b64) throw new Error('ફોટો ખાલી છે અથવા ફોર્મેટ સપોર્ટ નથી.');
           const ocrPrompt = 'Extract all products/services and their prices from this image. Return ONLY clean plain lines in the format "Product Name: ₹Price" (one per line, no markdown, no intro, preserve Gujarati or English names cleanly).';
           const useDeepSeek = chosen.startsWith('deepseek-') || key.startsWith('sk-');
           let out = '', usedModel = '', lastErr = '';
 
           if (useDeepSeek) {
+            const dsModel = chosen.startsWith('deepseek-') ? chosen : 'deepseek-flash';
+            setOcrStatus('⏳ 2/2 ' + dsModel + ' ને મોકલી રહ્યા છીએ...', false);
             try {
               const ctrl = new AbortController();
-              const tmr = setTimeout(() => ctrl.abort(), 18000);
+              const tmr = setTimeout(() => ctrl.abort(), 25000);
               const res = await fetch('https://api.deepseek.com/chat/completions', {
                 method: 'POST',
                 signal: ctrl.signal,
@@ -1419,7 +1456,7 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
                   'Authorization': 'Bearer ' + key
                 },
                 body: JSON.stringify({
-                  model: chosen.startsWith('deepseek-') ? chosen : 'deepseek-flash',
+                  model: dsModel,
                   thinking: { type: 'disabled' },
                   max_tokens: 1024,
                   temperature: 0.1,
@@ -1427,29 +1464,33 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
                     role: 'user',
                     content: [
                       { type: 'text', text: ocrPrompt },
-                      { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } }
+                      { type: 'image_url', image_url: { url: 'data:' + prepared.mime + ';base64,' + prepared.b64 } }
                     ]
                   }]
                 })
               });
               clearTimeout(tmr);
-              const data = await res.json();
+              const data = await res.json().catch(() => ({}));
               if (!res.ok) {
-                lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+                lastErr = 'HTTP ' + res.status + ': ' + ((data && data.error && data.error.message) || res.statusText || 'Error');
               } else {
                 const msg = data && data.choices && data.choices[0] && data.choices[0].message;
                 const txt = ((msg && msg.content) || (msg && msg.reasoning_content) || '').trim();
-                if (txt) { out = txt; usedModel = chosen.startsWith('deepseek-') ? chosen : 'deepseek-flash'; }
+                if (txt) { out = txt; usedModel = dsModel; }
+                else { lastErr = 'DeepSeek તરફથી ખાલી જવાબ આવ્યો.'; }
               }
             } catch (err) {
-              lastErr = String(err);
+              lastErr = (err && err.name === 'AbortError')
+                ? 'ટાઇમઆઉટ (25s) — નેટવર્ક સ્લો છે.'
+                : ('DeepSeek બ્રાઉઝર/CORS એરર: ' + (err && err.message ? err.message : String(err)));
             }
           } else {
-            const tryList = chosen === 'auto' ? AUTO_MODELS : [chosen, ...AUTO_MODELS.filter(x => x !== chosen)];
+            const tryList = chosen === 'auto' ? ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-helium'] : [chosen];
             for (const model of tryList) {
+              setOcrStatus('⏳ 2/2 ' + model + ' થી ફોટો વાંચે છે...', false);
               try {
                 const ctrl = new AbortController();
-                const tmr = setTimeout(() => ctrl.abort(), 18000);
+                const tmr = setTimeout(() => ctrl.abort(), 25000);
                 const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
                   method: 'POST',
                   signal: ctrl.signal,
@@ -1458,35 +1499,40 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
                     contents: [{
                       parts: [
                         { text: ocrPrompt },
-                        { inline_data: { mime_type: 'image/jpeg', data: b64 } }
+                        { inline_data: { mime_type: prepared.mime, data: prepared.b64 } }
                       ]
                     }],
                     generationConfig: { maxOutputTokens: 1024, temperature: 0.1 }
                   })
                 });
                 clearTimeout(tmr);
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok) {
-                  lastErr = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
+                  lastErr = model + ' → HTTP ' + res.status + ': ' + ((data && data.error && data.error.message) || res.statusText || 'Error');
                   continue;
                 }
                 const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
                   ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
                   : '';
                 if (txt) { out = txt; usedModel = model; break; }
+                lastErr = model + ' → ખાલી જવાબ આવ્યો.';
               } catch (err) {
-                lastErr = String(err);
+                lastErr = model + ' → ' + ((err && err.name === 'AbortError') ? 'ટાઇમઆઉટ (25s)' : (err && err.message ? err.message : String(err)));
               }
             }
           }
           if (!out) {
-            showToast('⚠️ સ્કેન ન થયું (' + (lastErr.slice(0, 48) || 'API Key ચેક કરો') + ')');
+            setOcrStatus('⚠️ ' + (lastErr || 'સ્કેન ન થયું — API Key ચેક કરો.'), true);
+            showToast('⚠️ સ્કેન ન થયું — ઉપર લાલ બોક્સમાં કારણ જુઓ');
           } else {
             out.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => appendServiceLine(line));
+            setOcrStatus('✅ ' + usedModel + ' થી બધા ભાવ સફળતાપૂર્વક ઉમેરાઈ ગયા!', false);
             showToast('✅ ' + usedModel + ' થી બધા ભાવ ઉમેરાઈ ગયા!');
           }
-        } catch (_) {
-          showToast('⚠️ ઇન્ટરનેટ અથવા API Key ચેક કરો.');
+        } catch (outerErr) {
+          const msg = outerErr && outerErr.message ? outerErr.message : String(outerErr);
+          setOcrStatus('⚠️ એરર: ' + msg, true);
+          showToast('⚠️ એરર: ' + msg.slice(0, 48));
         } finally {
           scanBtn.textContent = '📷 રેટ-કાર્ડ ફોટો સ્કેન';
           e.target.value = '';
