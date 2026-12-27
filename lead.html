@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v13</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v15</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -718,6 +718,12 @@
               <optgroup label="Gemini 2.5">
                 <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
               </optgroup>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:6px;">
+            <select id="f-ocr-lang" style="padding:7px 10px;font-size:12.5px;">
+              <option value="gu">આઉટપુટ ભાષા: ગુજરાતીમાં લખો (બ્રાન્ડ/નંબર ચોખ્ખા રાખીને)</option>
+              <option value="orig">આઉટપુટ ભાષા: જેમ ફોટામાં છે તેમ (English / Original)</option>
             </select>
           </div>
           <div style="display:flex;gap:6px;">
@@ -1240,8 +1246,56 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         const nextNum = existing.length + 1;
         existing.push(nextNum + '. ' + clean);
         fServices.value = existing.join('\n');
+        fServices.scrollTop = fServices.scrollHeight;
         readForm();
       }
+
+      // Quick Add (+ ઉમેરો) button
+      function addQuickService() {
+        const nameEl = document.getElementById('q-srv-name');
+        const priceEl = document.getElementById('q-srv-price');
+        const nm = (nameEl && nameEl.value || '').trim();
+        const pr = (priceEl && priceEl.value || '').trim().replace(/^₹\s*/, '');
+        if (!nm) { showToast('પહેલાં પ્રોડક્ટ / સર્વિસનું નામ લખો'); if (nameEl) nameEl.focus(); return; }
+        appendServiceLine(pr ? (nm + ': ₹' + pr) : nm);
+        if (nameEl) nameEl.value = '';
+        if (priceEl) priceEl.value = '';
+        showToast('✅ યાદીમાં ઉમેરાઈ ગયું');
+      }
+      document.getElementById('btn-srv-add').addEventListener('click', addQuickService);
+      document.getElementById('q-srv-price').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addQuickService(); } });
+
+      // Quick Chips (+ ફ્રી તપાસ, + હોમ ડિલિવરી, + વોરંટી, + UPI/કાર્ડ)
+      document.querySelectorAll('.srv-quick').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const txt = btn.getAttribute('data-txt') || btn.textContent.replace(/^\+\s*/, '').trim();
+          if (!txt) return;
+          appendServiceLine(txt);
+          showToast('✅ "' + txt + '" ઉમેરાઈ ગયું');
+        });
+      });
+
+      // Voice Mic (🎙️ બોલીને ઉમેરો)
+      document.getElementById('btn-srv-mic').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast('આ બ્રાઉઝરમાં માઇક સપોર્ટ નથી (Chrome વાપરો)'); return; }
+        const micBtn = document.getElementById('btn-srv-mic');
+        const rec = new SR();
+        rec.lang = 'gu-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        micBtn.textContent = '🔴 બોલો...';
+        rec.onresult = ev => {
+          const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript.trim() : '';
+          if (spoken) {
+            appendServiceLine(spoken);
+            showToast('✅ બોલેલું યાદીમાં ઉમેરાઈ ગયું');
+          }
+        };
+        rec.onerror = () => showToast('માઇક પરમિશન ચેક કરો અથવા ફરી બોલો');
+        rec.onend = () => { micBtn.textContent = '🎙️ બોલીને ઉમેરો'; };
+        try { rec.start(); } catch (_) { micBtn.textContent = '🎙️ બોલીને ઉમેરો'; }
+      });
 
       // Saved Clients Library (Save / Load / Delete / JSON Backup & Restore)
       function renderSavedClients() {
@@ -1331,6 +1385,7 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
 
       // Photo Price-List Scanner (Active Gemini 3.8 / 3.6 / 3.5-Lite / 2.5-Lite with Auto-Fallback)
       const STORAGE_GMODEL = 'gcs_gemini_ocr_model_v1';
+      const STORAGE_GLANG = 'gcs_gemini_ocr_lang_v1';
       const AUTO_MODELS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash-lite'];
 
       document.getElementById('btn-scan-photo').addEventListener('click', () => {
@@ -1350,7 +1405,8 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         const sel = document.getElementById('f-ocr-model');
         try {
           inp.value = localStorage.getItem(STORAGE_GKEY) || '';
-          sel.value = localStorage.getItem(STORAGE_GMODEL) || 'auto';
+          sel.value = localStorage.getItem(STORAGE_GMODEL) || 'gemini-3.5-flash-lite';
+          const lsel = document.getElementById('f-ocr-lang'); if (lsel) lsel.value = localStorage.getItem(STORAGE_GLANG) || 'gu';
         } catch (_) {}
         box.classList.toggle('hidden');
         if (!box.classList.contains('hidden')) inp.focus();
@@ -1363,6 +1419,8 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         try {
           localStorage.setItem(STORAGE_GKEY, k);
           localStorage.setItem(STORAGE_GMODEL, m);
+          const lval = (document.getElementById('f-ocr-lang') && document.getElementById('f-ocr-lang').value) || 'gu';
+          localStorage.setItem(STORAGE_GLANG, lval);
         } catch (_) {}
         document.getElementById('ocr-key-box').classList.add('hidden');
         showToast('✅ Key અને મોડલ સેવ થઈ ગયા — હવે ફોટો પસંદ કરો');
@@ -1435,7 +1493,7 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         let key = '', chosen = 'auto';
         try {
           key = (localStorage.getItem(STORAGE_GKEY) || '').trim();
-          chosen = localStorage.getItem(STORAGE_GMODEL) || 'auto';
+          chosen = localStorage.getItem(STORAGE_GMODEL) || 'gemini-3.5-flash-lite';
         } catch (_) {}
         if (!key) {
           setOcrStatus('⚠️ પહેલાં 🔑 Key બટન દબાવી API Key સેવ કરો.', true);
@@ -1447,7 +1505,21 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         try {
           const prepared = await prepareImageForOcr(file);
           if (!prepared.b64) throw new Error('ફોટો ખાલી છે અથવા ફોર્મેટ સપોર્ટ નથી.');
-          const ocrPrompt = 'Extract all products/services and their prices from this image. Return ONLY clean plain lines in the format "Product Name: ₹Price" (one per line, no markdown, no intro, preserve Gujarati or English names cleanly).';
+          let ocrLang = 'gu';
+          try { ocrLang = localStorage.getItem(STORAGE_GLANG) || 'gu'; } catch (_) {}
+          const langRule = ocrLang === 'gu'
+            ? 'Write all product/service names and descriptions in clean, natural Gujarati script (transliterate brand names like Blue Guard -> બ્લુ ગાર્ડ, Green Coat -> ગ્રીન કોટ, Single Vision -> સિંગલ વિઝન, Progressive -> પ્રોગ્રેસિવ, while keeping exact numeric specs like 1.56, 1.74, -6.00/-2.00 as digits).'
+            : 'Keep product/service names in their original language (English or Gujarati) cleanly.';
+          const ocrPrompt = [
+            'You are reading a shop/business rate card or price list image.',
+            'Extract EVERY product/service row with its ACTUAL selling price/MRP only.',
+            'CRITICAL RULES:',
+            '1. Put ₹ ONLY before the actual Price/MRP/Rate column value (e.g., ₹1250).',
+            '2. NEVER treat serial numbers (1, 2, 3), lens index (1.56, 1.61, 1.67, 1.74), diameter (DIA 72), power/range (-6.00/-2.00), model numbers, quantities, sizes, or phone numbers as prices — NEVER put ₹ on those numbers.',
+            '3. Do NOT include leading serial numbers (like "1." or "2.") at the start of any line.',
+            '4. ' + langRule,
+            '5. Return ONLY clean plain lines in the exact format "Product/Service Name (specs if any): ₹Price" — one item per line, no markdown, no bullets, no headings, no intro or notes.'
+          ].join('\n');
           const useDeepSeek = chosen.startsWith('deepseek-') || key.startsWith('sk-');
           let out = '', usedModel = '', lastErr = '';
 

@@ -1,4 +1,4 @@
-const CACHE = 'gcs-ai-studio-v13';
+const CACHE = 'gcs-ai-studio-v15';
 const ASSETS = ['./', './index.html', './lead.html', './qr.html', './manifest.json'];
 
 self.addEventListener('install', e => {
