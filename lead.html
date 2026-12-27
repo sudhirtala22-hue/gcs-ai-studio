@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio</div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v12</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -688,7 +688,7 @@
             <button type="button" id="btn-srv-mic" class="btn btn-sm btn-black">🎙️ બોલીને ઉમેરો</button>
             <button type="button" id="btn-scan-photo" class="btn btn-sm btn-soft">📷 રેટ-કાર્ડ ફોટો સ્કેન</button>
             <button type="button" id="btn-edit-ocr-key" class="btn btn-sm btn-soft" title="DeepSeek / Gemini API Key બદલો">🔑 Key</button>
-            <input id="f-scan-file" type="file" accept="image/*" class="hidden" />
+            <input id="f-scan-file" type="file" accept="image/*,.pdf,application/pdf" class="hidden" />
           </div>
         </div>
 
@@ -1380,44 +1380,53 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         el.textContent = msg;
       }
 
-      async function prepareImageForOcr(file) {
-        // Try fast low-memory objectURL + canvas resize first; fallback to raw FileReader if unsupported format (e.g. HEIC)
-        try {
-          const objUrl = URL.createObjectURL(file);
-          try {
-            const b64 = await new Promise((resolve, reject) => {
-              const img = new Image();
-              img.onerror = () => reject(new Error('decode_failed'));
-              img.onload = () => {
-                try {
-                  const maxSide = 1100;
-                  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-                  const c = document.createElement('canvas');
-                  c.width = Math.max(1, Math.round(img.width * scale));
-                  c.height = Math.max(1, Math.round(img.height * scale));
-                  const ctx = c.getContext('2d');
-                  ctx.fillStyle = '#ffffff';
-                  ctx.fillRect(0, 0, c.width, c.height);
-                  ctx.drawImage(img, 0, 0, c.width, c.height);
-                  resolve(c.toDataURL('image/jpeg', 0.78).split(',')[1]);
-                } catch (err) { reject(err); }
-              };
-              img.src = objUrl;
-            });
-            return { b64, mime: 'image/jpeg' };
-          } finally {
-            URL.revokeObjectURL(objUrl);
-          }
-        } catch (_) {
-          const raw = await new Promise((resolve, reject) => {
-            const rd = new FileReader();
-            rd.onerror = () => reject(new Error('ફોટો વાંચવામાં ફાઇલ એરર'));
-            rd.onload = () => resolve(String(rd.result || ''));
-            rd.readAsDataURL(file);
-          });
-          const parts = raw.split(',');
-          return { b64: parts[1] || '', mime: file.type || 'image/jpeg' };
+      function bytesToBase64(uint8) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < uint8.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, uint8.subarray(i, i + chunk));
         }
+        return btoa(bin);
+      }
+
+      async function prepareImageForOcr(file) {
+        if (!file || file.size === 0) {
+          throw new Error('આ ફોટો 0 KB છે (ક્લાઉડમાં હોઈ શકે). ગેલેરીમાં સેવ થયેલો ફોટો અથવા સ્ક્રીનશોટ પસંદ કરો.');
+        }
+        // Step 1: Copy file bytes into RAM immediately so Android content:// permission never expires
+        let buf;
+        try {
+          buf = await file.arrayBuffer();
+        } catch (err) {
+          throw new Error('ફોનમાંથી ફાઇલ વાંચી ન શકાઈ (' + (err && err.name ? err.name : 'ReadError') + ' — ' + (file.name || 'file') + '). ફોટો ગેલેરી/સ્ક્રીનશોટમાંથી પસંદ કરો.');
+        }
+        const mime = file.type || (file.name && file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+        if (mime === 'application/pdf') {
+          return { b64: bytesToBase64(new Uint8Array(buf)), mime: 'application/pdf' };
+        }
+        const ramBlob = new Blob([buf], { type: mime });
+        // Step 2: Try fast in-RAM resize to 1100px JPEG (~120KB)
+        try {
+          let bmp = null;
+          if (typeof createImageBitmap === 'function') {
+            bmp = await createImageBitmap(ramBlob);
+          }
+          if (bmp) {
+            const maxSide = 1100;
+            const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(bmp.width * scale));
+            c.height = Math.max(1, Math.round(bmp.height * scale));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(bmp, 0, 0, c.width, c.height);
+            if (bmp.close) bmp.close();
+            return { b64: c.toDataURL('image/jpeg', 0.78).split(',')[1], mime: 'image/jpeg' };
+          }
+        } catch (_) {}
+        // Step 3: Fallback — send raw RAM bytes directly (handles HEIC or older browsers cleanly)
+        return { b64: bytesToBase64(new Uint8Array(buf)), mime };
       }
 
       document.getElementById('f-scan-file').addEventListener('change', async e => {
