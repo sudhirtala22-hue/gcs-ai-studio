@@ -1,4 +1,4 @@
-const CACHE = 'gcs-ai-studio-v6';
+const CACHE = 'gcs-ai-studio-v7';
 const ASSETS = ['./', './index.html', './lead.html', './qr.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
