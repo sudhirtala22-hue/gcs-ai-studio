@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v15</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v16</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -730,6 +730,9 @@
             <input id="f-ocr-key" type="password" placeholder="DeepSeek (sk-...) અથવા Gemini (AIzaSy...)" style="padding:7px 10px;font-size:12.5px;" />
             <button type="button" id="btn-save-ocr-key" class="btn btn-sm btn-black">સેવ &amp; સ્કેન</button>
           </div>
+        </div>
+        <div style="margin-bottom:8px;">
+          <input id="f-ocr-hint" type="text" placeholder="વૈકલ્પિક AI કમાન્ડ (દા.ત. આ પ્રોગ્રેસિવ ગ્લાસ છે — ખાલી રાખો તો AI જાતે કેટેગરી પકડશે)" style="padding:8px 10px;font-size:12.5px;" />
         </div>
         <div id="ocr-status" class="hidden" style="font-size:12px;padding:8px 10px;border-radius:8px;margin-bottom:8px;background:#f4f4f5;border:1px solid #d4d4d8;color:#111;word-break:break-word;"></div>
 
@@ -1510,16 +1513,19 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
           const langRule = ocrLang === 'gu'
             ? 'Write all product/service names and descriptions in clean, natural Gujarati script (transliterate brand names like Blue Guard -> બ્લુ ગાર્ડ, Green Coat -> ગ્રીન કોટ, Single Vision -> સિંગલ વિઝન, Progressive -> પ્રોગ્રેસિવ, while keeping exact numeric specs like 1.56, 1.74, -6.00/-2.00 as digits).'
             : 'Keep product/service names in their original language (English or Gujarati) cleanly.';
+          const userHint = (document.getElementById('f-ocr-hint') && document.getElementById('f-ocr-hint').value || '').trim();
           const ocrPrompt = [
             'You are reading a shop/business rate card or price list image.',
-            'Extract EVERY product/service row with its ACTUAL selling price/MRP only.',
+            'Extract EVERY product/service row with its ACTUAL selling price/MRP only, grouped/tagged cleanly by its category.',
             'CRITICAL RULES:',
             '1. Put ₹ ONLY before the actual Price/MRP/Rate column value (e.g., ₹1250).',
             '2. NEVER treat serial numbers (1, 2, 3), lens index (1.56, 1.61, 1.67, 1.74), diameter (DIA 72), power/range (-6.00/-2.00), model numbers, quantities, sizes, or phone numbers as prices — NEVER put ₹ on those numbers.',
-            '3. Do NOT include leading serial numbers (like "1." or "2.") at the start of any line.',
-            '4. ' + langRule,
-            '5. Return ONLY clean plain lines in the exact format "Product/Service Name (specs if any): ₹Price" — one item per line, no markdown, no bullets, no headings, no intro or notes.'
-          ].join('\n');
+            '3. AUTO-CATEGORY: Read the page heading, section title, or product type from the image (for example: Progressive Lens / Single Vision / Bifocal / Blue Cut / Contact Lens / Hair Cut / Facial / AC Service) and put that short category tag in square brackets at the start of each line, e.g. "[પ્રોગ્રેસિવ લેન્સ] ડિજિલાઇટ સન એક્શન: ₹5997" (or in English if original language is selected). If a category is clearly visible or implied, always include it.',
+            '4. Do NOT include leading serial numbers (like "1." or "2.") at the start of any line.',
+            '5. ' + langRule,
+            userHint ? ('6. USER EXTRA COMMAND (FOLLOW STRICTLY): ' + userHint) : '',
+            'Return ONLY clean plain lines in the exact format "[Category] Product/Service Name (specs if any): ₹Price" — one item per line, no markdown, no bullets, no separate headings, no intro or notes.'
+          ].filter(Boolean).join('\n');
           const useDeepSeek = chosen.startsWith('deepseek-') || key.startsWith('sk-');
           let out = '', usedModel = '', lastErr = '';
 
