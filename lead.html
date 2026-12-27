@@ -6,445 +6,821 @@
   <title>GCS Smart AI Studio</title>
   <style>
     :root {
-      --bg: #0c0a14;
-      --panel: rgba(24, 20, 38, 0.88);
-      --card: rgba(33, 28, 52, 0.82);
-      --border: rgba(245, 198, 108, 0.22);
-      --text: #eae3d5;
-      --muted: #b0a7c0;
-      --accent: #d97706;
-      --accent2: #7c3aed;
-      --ok: #10b981;
+      --title-bg: #111827;
+      --title-accent: #1d4ed8;
+      --bg: #f6f6f7;
+      --surface: #ffffff;
+      --ink: #0f0f10;
+      --muted: #64646b;
+      --line: #e2e2e6;
+      --line-strong: #111111;
+      --soft: #f0f0f3;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.22) 0%, transparent 42%),
-        radial-gradient(circle at 88% 15%, rgba(217, 119, 6, 0.18) 0%, transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.14) 0%, transparent 45%);
-      background-attachment: fixed;
-      color: var(--text);
+      font-family: 'Noto Sans Gujarati', 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
       min-height: 100vh;
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 960px; margin: 0 auto; padding: 12px 14px 40px; }
-    header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(15, 12, 25, 0.92);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
+
+    /* ONLY Top Title Header has a distinct color */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--title-accent);
+      color: #ffffff;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.12);
     }
-    .head-inner {
-      max-width: 960px; margin: 0 auto; padding: 10px 14px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+
+    .head-row {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo-badge {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: 0.1px;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      opacity: 0.88;
+      margin-top: 1px;
+    }
+
+    .head-dl {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #ffffff;
+      color: #111111;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Clean B&W Stepper Bar */
+    .stepper-wrap {
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stepper {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .step-pill {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .step-pill span {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.75;
+    }
+
+    .step-pill.active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .step-pill.done {
+      border-color: #111111;
+      color: #111111;
+      background: var(--soft);
+    }
+
+    /* Main Container */
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+
+    .hidden { display: none !important; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .step-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #222226;
+      margin-bottom: 5px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid var(--line);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: #111111;
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Minimal B&W Chips & Buttons */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: #111111;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip:hover, .chip.active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .btn {
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      color: #111111;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-black {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .btn-soft {
+      background: var(--soft);
+      color: #111111;
+      border-color: var(--line);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Logo Picker */
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1.5px dashed var(--line);
+      border-radius: 12px;
+      background: #fafafa;
+      flex-wrap: wrap;
+    }
+
+    .logo-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      overflow: hidden;
       flex-shrink: 0;
     }
-    .brand-h { font-size: 15px; font-weight: 800; color: #f5efe3; }
-    .brand-s { font-size: 11.5px; color: var(--muted); }
-    .tabs {
-      display: flex; gap: 6px; overflow-x: auto; padding: 0 14px 10px;
-      max-width: 960px; margin: 0 auto;
-    }
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--muted);
-      padding: 8px 13px; border-radius: 999px;
-      font-size: 12.5px; font-weight: 700; cursor: pointer;
-      white-space: nowrap; transition: all 0.2s ease;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent2), var(--accent));
-      color: #fff; border-color: rgba(255, 255, 255, 0.2);
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
-    }
-    .hidden { display: none !important; }
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      margin-top: 12px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
-    }
-    .sec-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; color: #f6f0e4; }
-    .sec-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
-    .presets { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-    .preset-chip {
-      border: 1px solid rgba(245, 198, 108, 0.3);
-      background: rgba(217, 119, 6, 0.12);
-      color: #fde68a; padding: 7px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 700; cursor: pointer;
-    }
-    .preset-chip:hover { background: rgba(217, 119, 6, 0.25); }
-    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 680px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
-    label { display: block; font-size: 12px; font-weight: 700; color: #d7cee4; margin-bottom: 4px; }
-    input, textarea, select {
-      width: 100%; padding: 10px 12px; border-radius: 11px;
-      background: rgba(14, 11, 24, 0.92); color: var(--text);
-      border: 1px solid var(--border); font-size: 13.5px; font-family: inherit;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-    .btn {
-      border: none; border-radius: 11px; padding: 10px 15px;
-      font-size: 13px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px;
-      transition: transform 0.15s ease;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; }
-    .btn-ok { background: linear-gradient(135deg, #059669, #10b981); color: #fff; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.07); color: var(--text); border: 1px solid var(--border); }
 
-    /* Live Client Demo Phone Frame */
-    .phone-frame {
-      max-width: 440px; margin: 12px auto 0;
-      border-radius: 24px; overflow: hidden;
-      border: 2px solid var(--border);
-      background: #120f1e;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
-    }
-    .client-hero {
-      padding: 16px;
-      background: linear-gradient(135deg, var(--client-c1, #4f46e5), var(--client-c2, #d97706));
-      color: #fff;
-    }
-    .logo-upload-row {
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
-      background: rgba(14, 11, 24, 0.72); border: 1px dashed var(--border);
-    }
-    .logo-thumb {
-      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--accent); background: rgba(255,255,255,0.08);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; overflow: hidden; flex-shrink: 0;
-    }
     .logo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .loc-tools {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;
-    }
-    .loc-btn {
-      border: 1px solid rgba(245, 198, 108, 0.32);
-      background: rgba(245, 198, 108, 0.1);
-      color: #fde68a; font-size: 11.5px; font-weight: 700;
-      padding: 6px 10px; border-radius: 9px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 4px;
-    }
-    .loc-btn:hover { background: rgba(245, 198, 108, 0.22); }
+
+    /* Location Search Results */
     .loc-results {
-      margin-top: 6px; display: flex; flex-direction: column; gap: 5px;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
+
     .loc-item {
-      text-align: left; width: 100%; padding: 8px 10px; border-radius: 9px;
-      border: 1px solid var(--border); background: rgba(16, 14, 28, 0.95);
-      color: var(--text); font-size: 12px; cursor: pointer;
+      text-align: left;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fafafa;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      cursor: pointer;
     }
-    .loc-item:hover { border-color: var(--accent); background: rgba(217, 119, 6, 0.16); }
-    .client-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .client-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .loc-item:hover {
+      border-color: #111111;
+      background: #ffffff;
+    }
+
+    /* Title Color Swatches (ONLY for top title bar) */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: #ffffff;
+      color: #111111;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active {
+      border-color: #111111;
+      background: var(--soft);
+    }
+
+    .dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Minimal B&W Client Preview Phone */
+    .phone-frame {
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid #111111;
+      background: #ffffff;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .client-hero {
+      padding: 15px 16px;
+      background: var(--client-title, #1d4ed8);
+      color: #ffffff;
+    }
+
+    .client-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .client-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .client-logo {
-      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
-      border: 2px solid rgba(255,255,255,0.85); background: #fff;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.28); flex-shrink: 0;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ffffff;
+      background: #ffffff;
+      flex-shrink: 0;
     }
-    .client-name { font-size: 17px; font-weight: 800; }
+
+    .client-name { font-size: 16.5px; font-weight: 800; line-height: 1.25; }
+    .client-meta { font-size: 11.5px; opacity: 0.9; margin-top: 4px; }
+
     .status-pill {
-      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: rgba(0, 0, 0, 0.28); color: #d1fae5;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      white-space: nowrap;
     }
-    .client-meta { font-size: 12px; opacity: 0.92; margin-top: 4px; }
-    .offer-strip {
-      margin-top: 10px; padding: 7px 11px; border-radius: 10px;
-      background: rgba(0, 0, 0, 0.24); font-size: 12px; font-weight: 700;
+
+    .client-subbar {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fafafa;
     }
+
+    .offer-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: #111111;
+      margin-bottom: 8px;
+    }
+
     .hero-actions {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .hero-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 10px; border-radius: 10px; text-decoration: none;
-      background: rgba(255, 255, 255, 0.16); color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      font-size: 12px; font-weight: 700; transition: background 0.15s ease;
-    }
-    .hero-btn:hover { background: rgba(255, 255, 255, 0.26); }
-    .mic-btn {
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08);
-      color: var(--text); border-radius: 11px; padding: 9px 11px;
-      font-size: 15px; cursor: pointer; flex-shrink: 0; transition: all 0.15s ease;
-    }
-    .mic-btn.listening {
-      background: #dc2626; border-color: #f87171; color: #fff;
-      box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.28);
-    }
+
     .quick-chips {
-      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
     }
-    .q-chip {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.06);
-      color: #ece6d9; font-size: 11.5px; font-weight: 600;
-      padding: 6px 10px; border-radius: 999px; cursor: pointer;
-    }
+
     .chat-box {
-      height: 290px; overflow-y: auto; padding: 12px;
-      display: flex; flex-direction: column; gap: 9px;
+      height: 240px;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #ffffff;
     }
+
     .bubble {
-      max-width: 86%; padding: 10px 12px; border-radius: 14px;
-      font-size: 13px; line-height: 1.55; white-space: pre-wrap;
+      max-width: 86%;
+      padding: 9px 12px;
+      border-radius: 13px;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
     }
+
     .bubble.bot {
       align-self: flex-start;
-      background: rgba(35, 30, 56, 0.95);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--client-c2, #d97706);
-      color: var(--text);
+      background: #f3f3f5;
+      color: #111111;
+      border: 1px solid var(--line);
     }
+
     .bubble.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, var(--client-c1, #4f46e5), var(--client-c2, #d97706));
-      color: #fff;
+      background: #111111;
+      color: #ffffff;
     }
+
     .chat-form {
-      display: flex; gap: 6px; padding: 10px 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      background: rgba(10, 8, 18, 0.9);
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      background: #ffffff;
     }
-    .chat-form input { flex: 1; padding: 9px 11px; font-size: 13px; }
+
+    .chat-form input { padding: 9px 11px; font-size: 13px; }
+
     .lead-box {
       padding: 12px;
-      border-top: 1px solid var(--border);
-      background: rgba(16, 185, 129, 0.08);
+      border-top: 1px solid var(--line);
+      background: #fafafa;
     }
-    .lead-title { font-size: 12.5px; font-weight: 800; color: #6ee7b7; margin-bottom: 8px; }
-    .lead-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 7px; }
-    .lead-card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 11px; margin-bottom: 9px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+
+    .lead-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #111111;
+      margin-bottom: 7px;
     }
+
+    .lead-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .lead-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      margin-bottom: 8px;
+      background: #fafafa;
+    }
+
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.96); color: #fde68a;
-      border: 1px solid var(--accent); padding: 10px 16px; border-radius: 12px;
-      font-size: 12.5px; font-weight: 700; z-index: 99; display: none;
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111111;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 99;
+      display: none;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
     }
+
     .toast.show { display: block; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="head-inner">
-      <div class="brand">
-        <div class="logo-badge" aria-hidden="true">🚀</div>
-        <div>
-          <div class="brand-h">GCS Smart AI Studio</div>
-          <div class="brand-s">2 મિનિટમાં કોઈપણ દુકાન/ક્લિનિકનો લાઇવ AI ડેમો + WhatsApp લીડ બોટ</div>
-        </div>
+  <header class="app-header" id="app-header">
+    <div class="head-row">
+      <div>
+        <div class="brand-title">GCS Smart AI Studio</div>
+        <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
-      <button id="btn-export-client" type="button" class="btn btn-ok" style="padding:8px 12px;font-size:12px;">📦 ક્લાયન્ટ HTML ડાઉનલોડ</button>
+      <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
     </div>
-    <nav class="tabs" aria-label="Studio Sections">
-      <button type="button" class="tab-btn active" data-tab="setup">1. ક્લાયન્ટ સેટઅપ (2 મિનિટ)</button>
-      <button type="button" class="tab-btn" data-tab="demo">2. લાઇવ ડેમો (દુકાનદારને બતાવો)</button>
-      <button type="button" class="tab-btn" data-tab="leads">3. લીડ્સ &amp; પેકેજ (<span id="lead-count">0</span>)</button>
-    </nav>
   </header>
 
+  <nav class="stepper-wrap" aria-label="Setup Steps">
+    <div class="stepper">
+      <button type="button" class="step-pill active" data-step="1"><span>સ્ટેપ 1</span>નામ &amp; નંબર</button>
+      <button type="button" class="step-pill" data-step="2"><span>સ્ટેપ 2</span>સરનામું &amp; મેપ</button>
+      <button type="button" class="step-pill" data-step="3"><span>સ્ટેપ 3</span>ભાવ &amp; ઓફર</button>
+      <button type="button" class="step-pill" data-step="4"><span>સ્ટેપ 4</span>ડેમો &amp; સેવ</button>
+    </div>
+  </nav>
+
   <main class="wrap">
-    <!-- TAB 1: SETUP -->
-    <section id="tab-setup">
-      <div class="panel">
-        <div class="sec-title">⚡ 1-ક્લિક બિઝનેસ ટેમ્પલેટ પસંદ કરો</div>
-        <div class="sec-sub">દુકાનદારની સામે 1 સેકન્ડમાં તેમના ધંધા મુજબનો ડેમો લોડ કરો અને ખાલી નામ બદલી દો:</div>
-        <div class="presets">
-          <button type="button" class="preset-chip" data-preset="optical">👓 ઓપ્ટિકલ શોરૂમ</button>
-          <button type="button" class="preset-chip" data-preset="clinic">🦷 ડેન્ટલ / ડોક્ટર ક્લિનિક</button>
-          <button type="button" class="preset-chip" data-preset="salon">💇 બ્યુટી સલૂન</button>
-          <button type="button" class="preset-chip" data-preset="coaching">📚 કોચિંગ ક્લાસ</button>
-          <button type="button" class="preset-chip" data-preset="shop">🏪 જ્વેલરી / કપડાં શોરૂમ</button>
-        </div>
+    <!-- STEP 1: BASIC INFO -->
+    <section id="step-1" class="card">
+      <div class="step-head">
+        <div class="step-title">1. દુકાનનું નામ, નંબર અને લોગો</div>
+        <div class="step-tag">પેજ 1 / 4</div>
+      </div>
 
-        <div class="grid-2">
-          <div>
-            <label for="f-name">દુકાન / બિઝનેસનું નામ</label>
-            <input id="f-name" type="text" />
-          </div>
-          <div>
-            <label for="f-wa">માલિકનો WhatsApp નંબર (91 સાથે)</label>
-            <input id="f-wa" type="text" placeholder="9198XXXXXXXX" />
-          </div>
-          <div>
-            <label for="f-city">સરનામું / વિસ્તાર</label>
-            <input id="f-city" type="text" />
-          </div>
-          <div>
-            <label for="f-time">દુકાનનો સમય</label>
-            <input id="f-time" type="text" />
-          </div>
-          <div>
-            <label for="f-offer">ખાસ ઓફર બેનર (ગ્રાહક આકર્ષવા)</label>
-            <input id="f-offer" type="text" />
-          </div>
-          <div>
-            <label for="f-theme">બ્રાન્ડ કલર થીમ</label>
-            <select id="f-theme">
-              <option value="gold">Royal Violet &amp; Gold</option>
-              <option value="emerald">Medical Emerald &amp; Teal</option>
-              <option value="blue">Corporate Blue &amp; Cyan</option>
-              <option value="rose">Luxury Rose &amp; Plum</option>
-            </select>
+      <div class="field" style="background:#fafafa;border:1px solid var(--line);border-radius:12px;padding:10px 12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <label style="margin-bottom:0;">📂 સેવ કરેલા ક્લાયન્ટ્સ (<span id="saved-count">0</span>)</label>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" id="btn-save-client" class="btn btn-sm btn-black">💾 આ ક્લાયન્ટ સેવ કરો</button>
+            <button type="button" id="btn-backup-all" class="btn btn-sm btn-soft" title="બધા ક્લાયન્ટની બેકઅપ ફાઇલ ડાઉનલોડ કરો">⬇ બેકઅપ</button>
+            <button type="button" id="btn-restore-all" class="btn btn-sm btn-soft" title="જૂની બેકઅપ ફાઇલ લોડ કરો">⬆ રિસ્ટોર</button>
+            <input id="f-restore-file" type="file" accept=".json" class="hidden" />
           </div>
         </div>
+        <div id="saved-clients-bar" class="chip-row" style="margin-bottom:0;"></div>
+      </div>
 
-        <div class="logo-upload-row">
+      <label>ઝડપી ટેમ્પલેટ (વૈકલ્પિક — 1 ક્લિકમાં ભરાઈ જશે)</label>
+      <div class="chip-row">
+        <button type="button" class="chip preset-chip" data-preset="optical">ઓપ્ટિકલ</button>
+        <button type="button" class="chip preset-chip" data-preset="clinic">ડેન્ટલ / ક્લિનિક</button>
+        <button type="button" class="chip preset-chip" data-preset="salon">બ્યુટી સલૂન</button>
+        <button type="button" class="chip preset-chip" data-preset="coaching">કોચિંગ ક્લાસ</button>
+        <button type="button" class="chip preset-chip" data-preset="shop">જ્વેલરી / કપડાં</button>
+      </div>
+
+      <div class="field">
+        <label for="f-name">દુકાન / બિઝનેસનું નામ *</label>
+        <input id="f-name" type="text" placeholder="દા.ત. Alok Optical" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="f-wa">માલિકનો WhatsApp / ફોન નંબર (91 સાથે) *</label>
+          <input id="f-wa" type="tel" placeholder="919687434250" />
+        </div>
+        <div class="field">
+          <label for="f-time">દુકાનનો સમય</label>
+          <input id="f-time" type="text" placeholder="સવારે 10 થી રાત્રે 9" />
+        </div>
+      </div>
+
+      <div class="field" style="margin-top:4px;">
+        <label>દુકાનનો લોગો / ફોટો (ગેલેરીમાંથી)</label>
+        <div class="logo-row">
           <div class="logo-thumb" id="logo-thumb">🏪</div>
-          <div style="flex:1;min-width:180px;">
-            <label for="f-logo-file" style="margin-bottom:2px;">🖼️ દુકાનનો લોગો / ફોટો (ગેલેરીમાંથી પસંદ કરો)</label>
-            <div style="font-size:11px;color:var(--muted);">ઓટોમેટિક નાની સાઈઝમાં સેટ થઈને ક્લાયન્ટ HTML માં ગોળ ફ્રેમમાં દેખાશે</div>
+          <div style="flex:1;min-width:150px;font-size:12px;color:var(--muted);">
+            ક્લાયન્ટ બોટમાં ઉપર ગોળ ફ્રેમમાં દેખાશે
           </div>
           <input id="f-logo-file" type="file" accept="image/*" class="hidden" />
           <div style="display:flex;gap:6px;">
-            <button type="button" id="btn-pick-logo" class="btn btn-ghost" style="padding:7px 11px;font-size:12px;">📁 ફોટો પસંદ કરો</button>
-            <button type="button" id="btn-clear-logo" class="btn btn-ghost hidden" style="padding:7px 10px;font-size:12px;">✕</button>
+            <button type="button" id="btn-pick-logo" class="btn btn-sm btn-black">ફોટો પસંદ કરો</button>
+            <button type="button" id="btn-clear-logo" class="btn btn-sm btn-soft hidden">✕</button>
           </div>
         </div>
+      </div>
 
-        <div style="margin-top:10px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
-            <label for="f-services" style="margin-bottom:0;">સર્વિસ, પ્રોડક્ટ્સ અને ભાવની વિગત (ટાઇપ કર્યા વગર બોલીને ઉમેરો)</label>
-            <button type="button" id="btn-srv-mic" class="loc-btn">🎙️ બોલીને ભાવ ઉમેરો</button>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 110px auto;gap:6px;margin-bottom:7px;">
-            <input id="q-srv-name" type="text" placeholder="સર્વિસ/પ્રોડક્ટ (દા.ત. ચશ્મા / હેરકટ)" style="padding:8px 10px;font-size:12.5px;" />
-            <input id="q-srv-price" type="text" placeholder="₹ ભાવ" style="padding:8px 10px;font-size:12.5px;" />
-            <button type="button" id="btn-srv-add" class="btn btn-ok" style="padding:8px 12px;font-size:12px;">➕ ઉમેરો</button>
-          </div>
-          <div class="loc-tools" style="margin-top:0;margin-bottom:7px;">
-            <button type="button" class="loc-btn srv-quick" data-txt="ફ્રી કન્સલ્ટેશન / તપાસ ઉપલબ્ધ">+ ફ્રી તપાસ</button>
-            <button type="button" class="loc-btn srv-quick" data-txt="હોમ ડિલિવરી / વિઝિટ સુવિધા ઉપલબ્ધ">+ હોમ ડિલિવરી</button>
-            <button type="button" class="loc-btn srv-quick" data-txt="100% ઓરિજિનલ અને વોરંટી સાથે">+ વોરંટી</button>
-            <button type="button" class="loc-btn srv-quick" data-txt="તમામ UPI / કાર્ડ પેમેન્ટ સ્વીકાર્ય">+ UPI/કાર્ડ</button>
-          </div>
-          <textarea id="f-services"></textarea>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-          <div>
-            <label for="f-map">📍 સ્માર્ટ લોકેશન (WhatsApp લિંક પેસ્ટ કરો, GPS લો, અથવા શોધો)</label>
-            <input id="f-map" type="text" placeholder="WhatsApp લોકેશન લિંક પેસ્ટ કરો અથવા નીચેથી GPS/સર્ચ કરો" />
-            <div class="loc-tools">
-              <button type="button" id="btn-gps-loc" class="loc-btn">📡 GPS લોકેશન લો</button>
-              <button type="button" id="btn-search-loc" class="loc-btn">🔍 સરનામું શોધો</button>
-              <button type="button" id="btn-test-map" class="loc-btn">🗺️ મેપ ચેક કરો</button>
-            </div>
-            <div id="loc-results" class="loc-results hidden"></div>
-          </div>
-          <div>
-            <label for="f-sheet">📊 Google Sheet Auto-Save URL (ફ્રી, વૈકલ્પિક)</label>
-            <input id="f-sheet" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button id="btn-open-demo" type="button" class="btn btn-primary">🚀 લાઇવ ડેમો ખોલો (દુકાનદારને બતાવો)</button>
-          <button id="btn-copy-embed" type="button" class="btn btn-ghost">📋 વેબસાઇટ Embed કોડ કોપી</button>
-        </div>
+      <div class="nav-bar">
+        <span style="font-size:12px;color:var(--muted);">આપમેળે સેવ થાય છે</span>
+        <button type="button" class="btn btn-black" data-go="2">આગળ: સરનામું &amp; મેપ →</button>
       </div>
     </section>
 
-    <!-- TAB 2: LIVE DEMO -->
-    <section id="tab-demo" class="hidden">
-      <div class="phone-frame" id="client-preview">
-        <div class="client-hero">
-          <div class="client-top">
-            <div class="client-id">
-              <img id="pv-logo" class="client-logo hidden" alt="Shop Logo" />
-              <div class="client-name" id="pv-name">Business Name</div>
-            </div>
-            <span class="status-pill">● 24x7 AI Online</span>
-          </div>
-          <div class="client-meta" id="pv-meta"></div>
-          <div class="offer-strip" id="pv-offer"></div>
-          <div class="hero-actions">
-            <a id="pv-call-btn" class="hero-btn" href="tel:+919825012345">📞 સીધો કોલ</a>
-            <a id="pv-map-btn" class="hero-btn" href="#" target="_blank" rel="noopener">📍 લોકેશન (Maps)</a>
+    <!-- STEP 2: ADDRESS & LOCATION -->
+    <section id="step-2" class="card hidden">
+      <div class="step-head">
+        <div class="step-title">2. સરનામું અને સ્માર્ટ લોકેશન</div>
+        <div class="step-tag">પેજ 2 / 4</div>
+      </div>
+
+      <div class="field">
+        <label for="f-city">દુકાનનું સરનામું / વિસ્તાર</label>
+        <input id="f-city" type="text" placeholder="દા.ત. V.T. Nagar Road, Sarthana Jakatnaka, Surat" />
+      </div>
+
+      <div class="field">
+        <label for="f-map">Google Maps લોકેશન લિંક (WhatsApp લિંક પેસ્ટ કરો, GPS લો, અથવા શોધો)</label>
+        <input id="f-map" type="text" placeholder="https://maps.app.goo.gl/..." />
+        <div class="chip-row" style="margin-top:8px;margin-bottom:0;">
+          <button type="button" id="btn-gps-loc" class="btn btn-sm btn-soft">📡 GPS લોકેશન લો</button>
+          <button type="button" id="btn-search-loc" class="btn btn-sm btn-soft">🔍 સરનામું શોધો</button>
+          <button type="button" id="btn-test-map" class="btn btn-sm btn-soft">🗺️ મેપ ચેક કરો</button>
+        </div>
+        <div id="loc-results" class="loc-results hidden"></div>
+      </div>
+
+      <div class="field">
+        <label for="f-sheet">Google Sheet Auto-Save URL (તમારી 1 ફિક્સ /exec લિંક)</label>
+        <input id="f-sheet" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="nav-bar">
+        <button type="button" class="btn btn-soft" data-go="1">← પાછળ</button>
+        <button type="button" class="btn btn-black" data-go="3">આગળ: ભાવ &amp; ઓફર →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: PRODUCTS, PRICES & TITLE COLOR -->
+    <section id="step-3" class="card hidden">
+      <div class="step-head">
+        <div class="step-title">3. પ્રોડક્ટ્સ, ભાવ અને ખાસ ઓફર</div>
+        <div class="step-tag">પેજ 3 / 4</div>
+      </div>
+
+      <div class="field">
+        <label for="f-offer">ખાસ ઓફર લાઇન (ગ્રાહકને ઉપર દેખાશે)</label>
+        <input id="f-offer" type="text" placeholder="દા.ત. ફ્રી કમ્પ્યુટરાઇઝ્ડ આંખની તપાસ + બ્લુ-કટ પર 20% છૂટ" />
+      </div>
+
+      <div class="field">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <label for="f-services" style="margin-bottom:0;">સર્વિસ અને ભાવની યાદી (ઓટોમેટિક 1, 2, 3 નંબર સાથે)</label>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btn-srv-mic" class="btn btn-sm btn-black">🎙️ બોલીને ઉમેરો</button>
+            <button type="button" id="btn-scan-photo" class="btn btn-sm btn-soft">📷 રેટ-કાર્ડ ફોટો સ્કેન</button>
+            <input id="f-scan-file" type="file" accept="image/*" class="hidden" />
           </div>
         </div>
 
-        <div class="quick-chips">
-          <button type="button" class="q-chip" data-q="તમારા ભાવ અને સર્વિસ શું છે?">💰 ભાવ / સર્વિસ</button>
-          <button type="button" class="q-chip" data-q="દુકાનનો સમય શું છે?">⏰ સમય</button>
-          <button type="button" class="q-chip" data-q="તમારું સરનામું ક્યાં છે?">📍 સરનામું</button>
-          <button type="button" class="q-chip" data-q="કોઈ ખાસ ઓફર ચાલે છે?">🎁 ઓફર</button>
-          <button type="button" class="q-chip" data-q="મારે અપોઇન્ટમેન્ટ / કોલબેક જોઈએ છે">📞 બુકિંગ</button>
+        <div id="ocr-key-box" class="hidden" style="background:#fafafa;border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin-bottom:8px;">
+          <div style="font-size:11.5px;color:var(--muted);margin-bottom:5px;">ફોટોમાંથી ગુજરાતી/અંગ્રેજી ભાવ વાંચવા ફ્રી Gemini API Key 1 વાર સેવ કરો:</div>
+          <div style="display:flex;gap:6px;">
+            <input id="f-ocr-key" type="password" placeholder="AIzaSy..." style="padding:7px 10px;font-size:12.5px;" />
+            <button type="button" id="btn-save-ocr-key" class="btn btn-sm btn-black">સેવ &amp; સ્કેન</button>
+          </div>
         </div>
 
-        <div id="pv-chat" class="chat-box"></div>
+        <div style="display:grid;grid-template-columns:1fr 105px auto;gap:6px;margin-bottom:8px;">
+          <input id="q-srv-name" type="text" placeholder="પ્રોડક્ટ / સર્વિસ" style="padding:9px 10px;font-size:13px;" />
+          <input id="q-srv-price" type="text" placeholder="₹ ભાવ" style="padding:9px 10px;font-size:13px;" />
+          <button type="button" id="btn-srv-add" class="btn btn-sm btn-black">+ ઉમેરો</button>
+        </div>
 
-        <form id="pv-chat-form" class="chat-form">
-          <button type="button" id="pv-mic-btn" class="mic-btn" title="ગુજરાતીમાં બોલીને પૂછો" aria-label="ગુજરાતીમાં બોલીને પૂછો">🎙️</button>
-          <input id="pv-chat-input" type="text" placeholder="ગુજરાતીમાં બોલો અથવા ટાઇપ કરો..." autocomplete="off" />
-          <button type="submit" class="btn btn-primary" style="padding:9px 14px;">મોકલો</button>
-        </form>
+        <div class="chip-row" style="margin-bottom:8px;">
+          <button type="button" class="chip srv-quick" data-txt="ફ્રી કન્સલ્ટેશન / તપાસ ઉપલબ્ધ">+ ફ્રી તપાસ</button>
+          <button type="button" class="chip srv-quick" data-txt="હોમ ડિલિવરી સુવિધા ઉપલબ્ધ">+ હોમ ડિલિવરી</button>
+          <button type="button" class="chip srv-quick" data-txt="100% ઓરિજિનલ અને વોરંટી સાથે">+ વોરંટી</button>
+          <button type="button" class="chip srv-quick" data-txt="UPI / કાર્ડ પેમેન્ટ સ્વીકાર્ય">+ UPI/કાર્ડ</button>
+        </div>
 
-        <div class="lead-box">
-          <div class="lead-title">📲 ફ્રી કોલબેક / WhatsApp ઇન્ક્વાયરી (સીધી માલિકના WhatsApp પર)</div>
-          <form id="pv-lead-form">
-            <div class="lead-grid">
-              <input id="l-name" type="text" placeholder="ગ્રાહકનું નામ *" required />
-              <input id="l-phone" type="tel" placeholder="મોબાઇલ નંબર *" required />
+        <textarea id="f-services" placeholder="દરેક પ્રોડક્ટ અને ભાવ નવી લાઇનમાં..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>માત્ર ઉપરના ટાઇટલ બારનો કલર (બાકી આખી એપ સાદી બ્લેક &amp; વ્હાઇટ રહેશે)</label>
+        <div class="swatch-row" id="swatch-row">
+          <button type="button" class="swatch-btn active" data-color="#1d4ed8"><span class="dot" style="background:#1d4ed8"></span>રોયલ બ્લુ</button>
+          <button type="button" class="swatch-btn" data-color="#111111"><span class="dot" style="background:#111111"></span>ક્લાસિક બ્લેક</button>
+          <button type="button" class="swatch-btn" data-color="#065f46"><span class="dot" style="background:#065f46"></span>ડીપ ગ્રીન</button>
+          <button type="button" class="swatch-btn" data-color="#7f1d1d"><span class="dot" style="background:#7f1d1d"></span>મરૂન રેડ</button>
+          <button type="button" class="swatch-btn" data-color="#6d28d9"><span class="dot" style="background:#6d28d9"></span>વાયોલેટ</button>
+        </div>
+      </div>
+
+      <div class="nav-bar">
+        <button type="button" class="btn btn-soft" data-go="2">← પાછળ</button>
+        <button type="button" class="btn btn-black" data-go="4">આગળ: લાઇવ ડેમો &amp; ડાઉનલોડ →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: LIVE DEMO, EXPORT & LEADS -->
+    <section id="step-4" class="hidden">
+      <div class="card">
+        <div class="step-head">
+          <div class="step-title">4. લાઇવ ડેમો &amp; ક્લાયન્ટ ફાઇલ</div>
+          <div class="step-tag">પેજ 4 / 4</div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+          <button id="btn-export-client" type="button" class="btn btn-black" style="flex:1;">⬇ ક્લાયન્ટ HTML ડાઉનલોડ</button>
+          <button type="button" class="btn btn-soft" data-go="3">✎ ફેરફાર કરો</button>
+        </div>
+
+        <!-- Clean Minimal B&W Client Preview -->
+        <div class="phone-frame" id="client-preview">
+          <div class="client-hero">
+            <div class="client-top">
+              <div class="client-id">
+                <img id="pv-logo" class="client-logo hidden" alt="Logo" />
+                <div class="client-name" id="pv-name">Business Name</div>
+              </div>
+              <span class="status-pill">● 24×7 AI</span>
             </div>
-            <div style="display:flex;gap:7px;">
-              <input id="l-need" type="text" placeholder="શું જોઈએ છે? (દા.ત. ચશ્મા / બુકિંગ)" style="flex:1;" />
-              <button type="submit" class="btn btn-ok" style="padding:9px 13px;">WhatsApp મોકલો</button>
+            <div class="client-meta" id="pv-meta"></div>
+          </div>
+
+          <div class="client-subbar">
+            <div class="offer-line" id="pv-offer"></div>
+            <div class="hero-actions">
+              <a id="pv-call-btn" class="btn btn-sm btn-black" href="tel:+919825012345">📞 સીધો કોલ</a>
+              <a id="pv-map-btn" class="btn btn-sm btn-soft" href="#" target="_blank" rel="noopener">📍 લોકેશન (Maps)</a>
             </div>
+          </div>
+
+          <div class="quick-chips">
+            <button type="button" class="chip q-chip" data-q="તમારા ભાવ અને સર્વિસ શું છે?">ભાવ / સર્વિસ</button>
+            <button type="button" class="chip q-chip" data-q="દુકાનનો સમય શું છે?">સમય</button>
+            <button type="button" class="chip q-chip" data-q="તમારું સરનામું ક્યાં છે?">સરનામું</button>
+            <button type="button" class="chip q-chip" data-q="કોઈ ખાસ ઓફર ચાલે છે?">ઓફર</button>
+            <button type="button" class="chip q-chip" data-q="મારે બુકિંગ / કોલબેક જોઈએ છે">બુકિંગ</button>
+          </div>
+
+          <div id="pv-chat" class="chat-box"></div>
+
+          <form id="pv-chat-form" class="chat-form">
+            <button type="button" id="pv-mic-btn" class="btn btn-sm btn-soft" title="ગુજરાતીમાં બોલીને પૂછો">🎙️</button>
+            <input id="pv-chat-input" type="text" placeholder="ગુજરાતીમાં બોલો અથવા લખો..." autocomplete="off" />
+            <button type="submit" class="btn btn-sm btn-black">મોકલો</button>
           </form>
+
+          <div class="lead-box">
+            <div class="lead-title">ફ્રી કોલબેક / WhatsApp ઇન્ક્વાયરી</div>
+            <form id="pv-lead-form">
+              <div class="lead-grid">
+                <input id="l-name" type="text" placeholder="તમારું નામ *" required style="padding:8px 10px;font-size:12.5px;" />
+                <input id="l-phone" type="tel" placeholder="મોબાઇલ નંબર *" required style="padding:8px 10px;font-size:12.5px;" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <input id="l-need" type="text" placeholder="શું જોઈએ છે?" style="flex:1;padding:8px 10px;font-size:12.5px;" />
+                <button type="submit" class="btn btn-sm btn-black">WhatsApp</button>
+              </div>
+            </form>
+          </div>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 3: LEADS & PRICING -->
-    <section id="tab-leads" class="hidden">
-      <div class="panel">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-          <div>
-            <div class="sec-title">📊 કેપ્ચર થયેલી ગ્રાહક લીડ્સ</div>
-            <div class="sec-sub" style="margin-bottom:0;">દુકાનદારને બતાવો કે દરેક ગ્રાહકનો ડેટા અહીં આપમેળે સેવ થાય છે.</div>
-          </div>
-          <div style="display:flex;gap:7px;">
-            <button id="btn-export-csv" type="button" class="btn btn-ok" style="padding:7px 12px;font-size:12px;">📥 Excel CSV</button>
-            <button id="btn-clear-leads" type="button" class="btn btn-ghost" style="padding:7px 12px;font-size:12px;">🗑️ સાફ કરો</button>
+      <!-- Leads Log Card -->
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+          <div class="step-title" style="font-size:14.5px;">સેવ થયેલી ટેસ્ટ લીડ્સ (<span id="lead-count">0</span>)</div>
+          <div style="display:flex;gap:6px;">
+            <button id="btn-export-csv" type="button" class="btn btn-sm btn-black">CSV ડાઉનલોડ</button>
+            <button id="btn-clear-leads" type="button" class="btn btn-sm btn-soft">સાફ કરો</button>
           </div>
         </div>
         <div id="leads-list"></div>
       </div>
 
-      <div class="panel">
-        <div class="sec-title">💰 ક્લાયન્ટને કહેવાના રેડી પેકેજ</div>
-        <div class="grid-2" style="margin-top:8px;">
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;">
-            <div style="font-weight:800;color:#fde68a;">Starter પેકેજ — ₹3,000 (વન-ટાઇમ)</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">24x7 ગુજરાતી+અંગ્રેજી AI ચેટબોટ + લાઇવ વેબ લિંક + WhatsApp લીડ કેપ્ચર + QR કોડ (દુકાનના કાઉન્ટર માટે).</div>
+      <!-- Ready Pricing Package Reference -->
+      <div class="card">
+        <div class="step-title" style="font-size:14.5px;margin-bottom:10px;">💰 ક્લાયન્ટને કહેવાના રેડી પેકેજ</div>
+        <div class="grid-2">
+          <div style="border:1.5px solid #111;border-radius:12px;padding:12px;background:#fafafa;">
+            <div style="font-weight:800;font-size:13.5px;">Starter પેકેજ — ₹3,000 (વન-ટાઇમ)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">24×7 AI બોટ + દુકાનનો લોગો + કોલ/Maps + વોઇસ માઇક + WhatsApp &amp; Google Sheet લીડ + ફ્રી QR પોસ્ટર.</div>
           </div>
-          <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;">
-            <div style="font-weight:800;color:#6ee7b7;">Monthly Care — ₹500 / મહિનો</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px;">દર મહિને નવી ઓફર્સ/ભાવ અપડેટ, તહેવારનું બેનર બદલવું અને વેબસાઇટ સપોર્ટ.</div>
+          <div style="border:1px solid var(--line);border-radius:12px;padding:12px;background:#fafafa;">
+            <div style="font-weight:800;font-size:13.5px;">Monthly Care — ₹500 / મહિનો</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">દર મહિને નવી ઓફરો/ભાવ અપડેટ, તહેવારનું બેનર બદલવું, મહિનાનો લીડ રિપોર્ટ અને સપોર્ટ.</div>
           </div>
         </div>
       </div>
@@ -454,68 +830,59 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    (function() {
+    (function () {
       const STORAGE_CFG = 'biz_ai_lead_cfg_v1';
       const STORAGE_LEADS = 'biz_ai_lead_list_v1';
-
-      const THEMES = {
-        gold:    ['#5b21b6', '#d97706'],
-        emerald: ['#065f46', '#0d9488'],
-        blue:    ['#1d4ed8', '#0284c7'],
-        rose:    ['#9d174d', '#7c3aed']
-      };
+      const STORAGE_CLIENTS = 'gcs_saved_clients_v1';
+      const STORAGE_GKEY = 'gcs_gemini_ocr_key_v1';
 
       const PRESETS = {
         optical: {
-          name: 'શ્રીજી ઓપ્ટિકલ & આઈ કેર',
-          wa: '919825012345',
-          city: 'કાપોદ્રા / વરાછા રોડ, સુરત',
-          time: 'સવારે 10:00 થી રાત્રે 9:00 (રવિવાર ખુલ્લું)',
-          offer: '🎁 ફ્રી કમ્પ્યુટરાઇઝ્ડ આંખની તપાસ + બ્લુ-કટ ચશ્મા પર 20% છૂટ!',
-          theme: 'gold',
-          services: 'બ્લુ-કટ કોમ્પ્યુટર ગ્લાસ: ₹699 થી શરૂ\nબ્રાન્ડેડ ફ્રેમ + એન્ટિ-ગ્લેર લેન્સ: ₹1,199 થી શરૂ\nપ્રોગ્રેસિવ (નજીક+દૂર) લેન્સ: ₹2,499 થી શરૂ\nકોન્ટેક્ટ લેન્સ & સનગ્લાસ: ₹499 થી શરૂ\nફ્રી આંખની તપાસ: 10 મિનિટમાં રિપોર્ટ'
+          name: 'Alok Optical',
+          wa: '919687434250',
+          city: 'V.T. Nagar Road, Navjivan Hotel, Sarthana Jakatnaka, Surat',
+          time: 'સવારે 10:00 થી રાત્રે 9:00',
+          offer: 'ફ્રી કમ્પ્યુટરાઇઝ્ડ આંખની તપાસ + બ્લુ-કટ ચશ્મા પર ખાસ છૂટ',
+          titleColor: '#1d4ed8',
+          services: 'બ્લુ-બ્લોક લેન્સ: ₹750 થી શરૂ\nબ્રાન્ડેડ ફ્રેમ + એન્ટિ-ગ્લેર લેન્સ: ₹1,199 થી શરૂ\nઅનબ્રેકેબલ ફ્રેમ: ₹350 થી શરૂ\nપ્રોગ્રેસિવ (નજીક+દૂર) લેન્સ: ₹2,499 થી શરૂ\nફ્રી કન્સલ્ટેશન / આંખની તપાસ ઉપલબ્ધ'
         },
         clinic: {
           name: 'સ્માઇલ કેર ડેન્ટલ ક્લિનિક',
           wa: '919825012345',
           city: 'અડાજણ / પાલ, સુરત',
           time: 'સવારે 9:30 થી 1:30 અને સાંજે 4:30 થી 8:30',
-          offer: '🦷 ફર્સ્ટ કન્સલ્ટેશન માત્ર ₹200 + ડિજિટલ એક્સ-રે સુવિધા',
-          theme: 'emerald',
-          services: 'દાંતની સફાઈ (Scaling & Polishing): ₹800 થી શરૂ\nરૂટ કેનાલ ટ્રીટમેન્ટ (પেইનલેસ RCT): ₹2,500 થી શરૂ\nદાંતનું ફિલિંગ (Cement/Composite): ₹600 થી શરૂ\nકેપ / ક્રાઉન (Zirconia): ₹3,500 થી શરૂ\nબ્રેસીસ & અલાઇનર્સ: ફ્રી પ્રાથમિક સલાહ'
+          offer: 'ફર્સ્ટ કન્સલ્ટેશન માત્ર ₹200 + ડિજિટલ એક્સ-રે',
+          titleColor: '#065f46',
+          services: 'દાંતની સફાઈ (Scaling): ₹800 થી શરૂ\nપેઇનલેસ રૂટ કેનાલ (RCT): ₹2,500 થી શરૂ\nદાંતનું ફિલિંગ: ₹600 થી શરૂ\nZirconia કેપ / ક્રાઉન: ₹3,500 થી શરૂ'
         },
         salon: {
-          name: 'ગ્લેમ સ્ટુડિયો & હેર સલૂન',
+          name: 'ગ્લેમ હેર & બ્યુટી સ્ટુડિયો',
           wa: '919825012345',
           city: 'વેસુ, સુરત',
           time: 'સવારે 10:00 થી રાત્રે 9:00',
-          offer: '✨ હેર સ્પા + હેરકટ કોમ્બો માત્ર ₹799 માં!',
-          theme: 'rose',
-          services: 'હેરકટ & સ્ટાઇલિંગ: ₹250 થી શરૂ\nકેરાટિન / સ્મૂધનિંગ ટ્રીટમેન્ટ: ₹2,499 થી શરૂ\nબ્રાઇડલ મેકઅપ પેકેજ: ₹8,999 થી શરૂ\nફેશિયલ & ક્લીન-અપ: ₹599 થી શરૂ\nએડવાન્સ બુકિંગ પર વેઇટિંગ વગર સીધી એન્ટ્રી'
+          offer: 'હેર સ્પા + હેરકટ કોમ્બો માત્ર ₹799 માં',
+          titleColor: '#111111',
+          services: 'હેરકટ & સ્ટાઇલિંગ: ₹250 થી શરૂ\nકેરાટિન / સ્મૂધનિંગ: ₹2,499 થી શરૂ\nબ્રાઇડલ મેકઅપ પેકેજ: ₹8,999 થી શરૂ\nફેશિયલ & ક્લીન-અપ: ₹599 થી શરૂ'
         },
         coaching: {
-          name: 'સક્સેસ પોઇન્ટ કોચિંગ એકેડમી',
+          name: 'સક્સેસ પોઇન્ટ એકેડમી',
           wa: '919825012345',
           city: 'કતારગામ, સુરત',
           time: 'સવારે 7:00 થી રાત્રે 8:00',
-          offer: '📚 3 દિવસના ફ્રી ડેમો લેક્ચર + સ્કોલરશિપ ટેસ્ટ!',
-          theme: 'blue',
-          services: 'ધોરણ 9 અને 10 (ગુજરાતી/અંગ્રેજી માધ્યમ): ₹12,000/વર્ષ\nધોરણ 11-12 કોમર્સ & સાયન્સ: ₹18,000/વર્ષ\nસ્પોકન ઇંગ્લિશ & કોમ્પ્યુટર કોર્સ: ₹3,500 (3 મહિના)\nદર રવિવારે ટેસ્ટ અને વાલીને WhatsApp પર રિપોર્ટ'
+          offer: '3 દિવસના ફ્રી ડેમો લેક્ચર ઉપલબ્ધ',
+          titleColor: '#1d4ed8',
+          services: 'ધોરણ 9 અને 10: ₹12,000 / વર્ષ\nધોરણ 11-12 કોમર્સ & સાયન્સ: ₹18,000 / વર્ષ\nસ્પોકન ઇંગ્લિશ (3 મહિના): ₹3,500'
         },
         shop: {
-          name: 'રોયલ એથનિક & જ્વેલરી સ્ટુડિયો',
+          name: 'રોયલ એથનિક & જ્વેલરી',
           wa: '919825012345',
           city: 'ઘોડદોડ રોડ, સુરત',
           time: 'સવારે 10:30 થી રાત્રે 9:00',
-          offer: '🎉 વેડિંગ કલેક્શન પર ફ્લેટ 15% ફેસ્ટિવલ ડિસ્કાઉન્ટ!',
-          theme: 'gold',
-          services: 'ડિઝાઇનર સાડી & ચણિયાચોળી: ₹1,999 થી શરૂ\nમેન્સ શેરવાની & કુર્તા સેટ: ₹1,499 થી શરૂ\nબ્રાઇડલ જ્વેલરી સેટ (ભાડે અને વેચાણ): ₹999 થી શરૂ\nવિડિયો કોલ શોપિંગ અને હોમ ડિલિવરી ઉપલબ્ધ'
+          offer: 'વેડિંગ કલેક્શન પર ફ્લેટ 15% ડિસ્કાઉન્ટ',
+          titleColor: '#7f1d1d',
+          services: 'ડિઝાઇનર સાડી & ચણિયાચોળી: ₹1,999 થી શરૂ\nમેન્સ શેરવાની & કુર્તા: ₹1,499 થી શરૂ\nબ્રાઇડલ જ્વેલરી સેટ: ₹999 થી શરૂ'
         }
       };
-
-      let cfg = loadJson(STORAGE_CFG, PRESETS.optical);
-      let leads = loadJson(STORAGE_LEADS, []);
-      let chatHistory = [];
 
       function loadJson(key, fallback) {
         try {
@@ -526,35 +893,39 @@
       function saveJson(key, val) {
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
       }
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
       function showToast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove('show'), 2800);
+        el._t = setTimeout(() => el.classList.remove('show'), 2500);
       }
+
+      let cfg = loadJson(STORAGE_CFG, PRESETS.optical);
+      if (!cfg.titleColor) cfg.titleColor = '#1d4ed8';
+      let leads = loadJson(STORAGE_LEADS, []);
+      let savedClients = loadJson(STORAGE_CLIENTS, []);
+      let chatHistory = [];
+      let currentStep = 1;
 
       const fName = document.getElementById('f-name');
       const fWa = document.getElementById('f-wa');
       const fCity = document.getElementById('f-city');
       const fTime = document.getElementById('f-time');
       const fOffer = document.getElementById('f-offer');
-      const fTheme = document.getElementById('f-theme');
       const fServices = document.getElementById('f-services');
-      const fSheet = document.getElementById('f-sheet');
       const fMap = document.getElementById('f-map');
+      const fSheet = document.getElementById('f-sheet');
 
-      function fillForm() {
-        fName.value = cfg.name || '';
-        fWa.value = cfg.wa || '';
-        fCity.value = cfg.city || '';
-        fTime.value = cfg.time || '';
-        fOffer.value = cfg.offer || '';
-        fTheme.value = cfg.theme || 'gold';
-        fServices.value = cfg.services || '';
-        fSheet.value = cfg.sheetUrl || '';
-        fMap.value = cfg.mapUrl || '';
-        updateLogoThumb();
+      function applyTitleColor(color) {
+        const c = color || '#1d4ed8';
+        cfg.titleColor = c;
+        document.documentElement.style.setProperty('--title-accent', c);
+        document.getElementById('client-preview').style.setProperty('--client-title', c);
+        document.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.color === c));
       }
 
       function updateLogoThumb() {
@@ -569,38 +940,58 @@
         }
       }
 
+      function fillForm() {
+        fName.value = cfg.name || '';
+        fWa.value = cfg.wa || '';
+        fCity.value = cfg.city || '';
+        fTime.value = cfg.time || '';
+        fOffer.value = cfg.offer || '';
+        fServices.value = cfg.services || '';
+        fMap.value = cfg.mapUrl || '';
+        fSheet.value = cfg.sheetUrl || '';
+        applyTitleColor(cfg.titleColor || '#1d4ed8');
+        updateLogoThumb();
+      }
+
       function readForm() {
         cfg = {
           name: fName.value.trim() || 'મારો બિઝનેસ',
           wa: (fWa.value || '').replace(/\D/g, '') || '919825012345',
           city: fCity.value.trim() || 'સુરત',
           time: fTime.value.trim() || 'સવારે 10 થી રાત્રે 9',
-          offer: fOffer.value.trim() || '🎁 ખાસ ગ્રાહક ઓફર ચાલુ છે!',
-          theme: fTheme.value || 'gold',
+          offer: fOffer.value.trim() || 'ખાસ ગ્રાહક ઓફર ચાલુ છે',
           services: fServices.value.trim(),
-          sheetUrl: (fSheet.value || '').trim(),
           mapUrl: (fMap.value || '').trim(),
+          sheetUrl: (fSheet.value || '').trim(),
+          titleColor: cfg.titleColor || '#1d4ed8',
           logoData: cfg.logoData || ''
         };
         saveJson(STORAGE_CFG, cfg);
       }
 
-      function switchTab(tab) {
+      function goStep(stepNum) {
         readForm();
-        ['setup', 'demo', 'leads'].forEach(t => {
-          document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+        currentStep = Number(stepNum);
+        [1, 2, 3, 4].forEach(n => {
+          document.getElementById('step-' + n).classList.toggle('hidden', n !== currentStep);
         });
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-        if (tab === 'demo') renderDemo();
-        if (tab === 'leads') renderLeads();
+        document.querySelectorAll('.step-pill').forEach(p => {
+          const n = Number(p.dataset.step);
+          p.classList.toggle('active', n === currentStep);
+          p.classList.toggle('done', n < currentStep);
+        });
+        if (currentStep === 4) {
+          renderDemo();
+          renderLeads();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
       function renderDemo() {
-        const colors = THEMES[cfg.theme] || THEMES.gold;
-        const pf = document.getElementById('client-preview');
-        pf.style.setProperty('--client-c1', colors[0]);
-        pf.style.setProperty('--client-c2', colors[1]);
+        applyTitleColor(cfg.titleColor);
         document.getElementById('pv-name').textContent = cfg.name;
+        document.getElementById('pv-meta').textContent = cfg.city + '  •  ' + cfg.time;
+        document.getElementById('pv-offer').textContent = cfg.offer;
         const pvLogo = document.getElementById('pv-logo');
         if (cfg.logoData) {
           pvLogo.src = cfg.logoData;
@@ -609,18 +1000,15 @@
           pvLogo.removeAttribute('src');
           pvLogo.classList.add('hidden');
         }
-        document.getElementById('pv-meta').textContent = '📍 ' + cfg.city + '  •  ⏰ ' + cfg.time;
-        document.getElementById('pv-offer').textContent = cfg.offer;
         const cleanPhone = (cfg.wa || '').replace(/\D/g, '');
         document.getElementById('pv-call-btn').href = 'tel:+' + (cleanPhone || '919825012345');
-        const mapHref = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
-        document.getElementById('pv-map-btn').href = mapHref;
+        document.getElementById('pv-map-btn').href = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
 
         if (!chatHistory.length || chatHistory[0].biz !== cfg.name) {
           chatHistory = [{
             role: 'bot',
             biz: cfg.name,
-            text: `નમસ્તે! ${cfg.name} માં આપનું સ્વાગત છે 🙏\nહું તમારો 24x7 AI સહાયક છું. ભાવ, સમય, સરનામું કે બુકિંગ વિશે કંઈ પણ પૂછો!`
+            text: `નમસ્તે! ${cfg.name} માં આપનું સ્વાગત છે 🙏\nભાવ, સમય, સરનામું કે બુકિંગ વિશે કંઈ પણ પૂછો.`
           }];
         }
         renderChat();
@@ -632,36 +1020,30 @@
         box.scrollTop = box.scrollHeight;
       }
 
-      function escapeHtml(s) {
-        return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      }
-
       function getSmartReply(q) {
         const low = q.toLowerCase();
         const lines = (cfg.services || '').split('\n').map(x => x.trim()).filter(Boolean);
-
-        // Check specific service line match first
         const qWords = low.split(/\s+/).filter(w => w.length >= 3);
         const matchedLines = lines.filter(l => qWords.some(w => l.toLowerCase().includes(w)));
         if (matchedLines.length && !/ભાવ|સર્વિસ|price|rate|service|all|બધા/i.test(low)) {
-          return `હા, આ વિગત ઉપલબ્ધ છે:\n• ${matchedLines.join('\n• ')}\n\nવધુ માહિતી કે બુકિંગ માટે નીચે તમારું નામ અને નંબર નાખી WhatsApp મોકલી શકો છો 👇`;
+          return `હા, આ વિગત ઉપલબ્ધ છે:\n• ${matchedLines.join('\n• ')}\n\nબુકિંગ કે વધુ માહિતી માટે નીચે નામ-નંબર નાખી WhatsApp મોકલો.`;
         }
         if (/ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|cost|service|ketla|bhav|menu|list/i.test(low)) {
-          return `અમારી મુખ્ય સર્વિસ અને ભાવ:\n• ${lines.join('\n• ')}\n\nખાસ ઓફર: ${cfg.offer}`;
+          return `અમારી મુખ્ય સર્વિસ અને ભાવ:\n• ${lines.join('\n• ')}\n\nઓફર: ${cfg.offer}`;
         }
         if (/સમય|ટાઈમ|ટાઇમ|ક્યારે|ખુલે|બંધ|time|open|close|hours|kyare/i.test(low)) {
-          return `⏰ ${cfg.name} નો સમય:\n${cfg.time}\n\n📍 સરનામું: ${cfg.city}`;
+          return `સમય: ${cfg.time}\nસરનામું: ${cfg.city}`;
         }
         if (/સરનામું|એડ્રેસ|ક્યાં|લોકેશન|address|where|location|kya|map/i.test(low)) {
-          return `📍 અમારું સરનામું:\n${cfg.city}\n\n⏰ સમય: ${cfg.time}`;
+          return `સરનામું: ${cfg.city}\nસમય: ${cfg.time}\n\nઉપર "લોકેશન (Maps)" બટનથી સીધો રસ્તો જોઈ શકો છો.`;
         }
         if (/ઓફર|ડિસ્કાઉન્ટ|છૂટ|offer|discount|free|ફ્રી/i.test(low)) {
-          return `અત્યારે ચાલતી ખાસ ઓફર:\n${cfg.offer}\n\nઆ ઓફરનો લાભ લેવા નીચે નામ અને મોબાઇલ નંબર નાખી દો 👇`;
+          return `ખાસ ઓફર: ${cfg.offer}\n\nલાભ લેવા નીચે નામ અને મોબાઇલ નંબર મોકલી દો.`;
         }
         if (/બુકિંગ|અપોઇન્ટમેન્ટ|કોલ|નંબર|ફોન|book|appointment|call|contact|whatsapp/i.test(low)) {
-          return `📞 તરત બુકિંગ અથવા ફ્રી કોલબેક માટે નીચેના લીલા બોક્સમાં તમારું નામ અને મોબાઇલ નંબર નાખીને "WhatsApp મોકલો" દબાવો — અમારી ટીમ તરત સંપર્ક કરશે!`;
+          return `તરત બુકિંગ અથવા કોલબેક માટે નીચે નામ અને મોબાઇલ નંબર નાખીને "WhatsApp" દબાવો.`;
         }
-        return `તમારા સવાલ માટે આભાર! ${cfg.name} માં મુખ્ય સુવિધાઓ:\n• ${lines.slice(0, 3).join('\n• ')}\n\n📍 ${cfg.city} | ⏰ ${cfg.time}\nસીધી વાત કરવા નીચે WhatsApp ઇન્ક્વાયરી મોકલો 👇`;
+        return `આભાર! ${cfg.name} ની મુખ્ય સેવાઓ:\n• ${lines.slice(0, 3).join('\n• ')}\n\nસરનામું: ${cfg.city} | સમય: ${cfg.time}`;
       }
 
       function askQuestion(q) {
@@ -672,98 +1054,129 @@
         setTimeout(() => {
           chatHistory.push({ role: 'bot', text: getSmartReply(txt) });
           renderChat();
-        }, 260);
+        }, 220);
       }
 
       function renderLeads() {
         document.getElementById('lead-count').textContent = leads.length;
         const list = document.getElementById('leads-list');
         if (!leads.length) {
-          list.innerHTML = '<div style="font-size:12.5px;color:var(--muted);padding:12px 0;">હજી કોઈ લીડ નથી. "2. લાઇવ ડેમો" માં જઈને એક ટેસ્ટ ઇન્ક્વાયરી ભરીને દુકાનદારને બતાવો!</div>';
+          list.innerHTML = '<div style="font-size:12.5px;color:var(--muted);">હજી કોઈ ટેસ્ટ લીડ નથી. ઉપરના ડેમોમાં નામ-નંબર નાખી ચેક કરી શકો.</div>';
           return;
         }
         list.innerHTML = leads.map(l => `
-          <div class="lead-card">
+          <div class="lead-row">
             <div>
-              <div style="font-weight:800;font-size:13.5px;">${escapeHtml(l.name)} — ${escapeHtml(l.phone)}</div>
-              <div style="font-size:12px;color:var(--muted);">${escapeHtml(l.need || 'સામાન્ય ઇન્ક્વાયરી')} • ${escapeHtml(l.biz)} • ${escapeHtml(l.time)}</div>
+              <div style="font-weight:800;font-size:13px;">${escapeHtml(l.name)} — ${escapeHtml(l.phone)}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(l.need || 'ઇન્ક્વાયરી')} • ${escapeHtml(l.biz)} • ${escapeHtml(l.time)}</div>
             </div>
-            <a class="btn btn-ok" style="padding:7px 11px;font-size:11.5px;text-decoration:none;" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(l.phone.replace(/\D/g, ''))}?text=${encodeURIComponent('નમસ્તે ' + l.name + ', ' + l.biz + ' માંથી સંપર્ક કરીએ છીએ. તમારી ઇન્ક્વાયરી મળી છે!')}">💬 WhatsApp</a>
+            <a class="btn btn-sm btn-black" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(l.phone.replace(/\D/g, ''))}?text=${encodeURIComponent('નમસ્તે ' + l.name + ', ' + l.biz + ' માંથી સંપર્ક કરીએ છીએ.')}">WhatsApp</a>
           </div>
         `).join('');
       }
 
+      // Build Minimal Black & White Standalone Client HTML (Only Title Bar Colored)
       function buildStandaloneClientHtml() {
         readForm();
-        const colors = THEMES[cfg.theme] || THEMES.gold;
+        const tCol = cfg.titleColor || '#1d4ed8';
         const safeCfg = JSON.stringify(cfg).replace(/</g, '\\u003c');
+        const mapHref = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
+        const cleanPhone = (cfg.wa || '').replace(/\D/g, '');
         return `<!DOCTYPE html>
 <html lang="gu"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>${escapeHtml(cfg.name)} — 24x7 AI Assistant</title>${cfg.logoData ? `<link rel="icon" href="${cfg.logoData}"/>` : ''}
+<title>${escapeHtml(cfg.name)} — 24×7 AI Assistant</title>${cfg.logoData ? `<link rel="icon" href="${cfg.logoData}"/>` : ''}
 <style>
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:system-ui,-apple-system,sans-serif;background:#0c0a14;color:#eae3d5;min-height:100vh;padding:12px}
-.card{max-width:460px;margin:0 auto;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.15);background:#141122;box-shadow:0 18px 44px rgba(0,0,0,.5)}
-.hero{padding:18px;background:linear-gradient(135deg,${colors[0]},${colors[1]});color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.chip{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#eee;font-size:11.5px;padding:6px 10px;border-radius:999px;cursor:pointer}
-.chat{height:300px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.b{max-width:86%;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap}
-.bot{align-self:flex-start;background:#221d38;border-left:3px solid ${colors[1]}}
-.user{align-self:flex-end;background:linear-gradient(135deg,${colors[0]},${colors[1]});color:#fff}
-form.bar{display:flex;gap:6px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.08)}
-input{width:100%;padding:9px 11px;border-radius:10px;background:#0d0a18;color:#fff;border:1px solid rgba(255,255,255,.16);font-size:13px}
-button.go{border:none;border-radius:10px;padding:9px 14px;background:linear-gradient(135deg,${colors[0]},${colors[1]});color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
-.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
-.hbtn{display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 9px;border-radius:10px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.28);color:#fff;text-decoration:none;font-size:12px;font-weight:700}
-.mic{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 11px;font-size:15px;cursor:pointer;flex-shrink:0}
-.mic.on{background:#dc2626;border-color:#f87171}
-.lead{padding:12px;background:rgba(16,185,129,.1);border-top:1px solid rgba(16,185,129,.25)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:7px 0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f7;color:#111;min-height:100vh;padding:10px}
+.card{max-width:440px;margin:0 auto;border-radius:18px;overflow:hidden;border:1.5px solid #111;background:#fff;box-shadow:0 12px 28px rgba(0,0,0,.08)}
+.hero{padding:16px;background:${tCol};color:#fff}
+.htop{display:flex;align-items:center;gap:10px}
+.logo{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:#fff;flex-shrink:0}
+.sub{padding:10px 12px;border-bottom:1px solid #e4e4e7;background:#fafafa}
+.hbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hbtn{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px;border-radius:10px;text-decoration:none;font-size:12.5px;font-weight:700;border:1.5px solid #111}
+.hbtn.b{background:#111;color:#fff}.hbtn.w{background:#fff;color:#111}
+.chips{display:flex;flex-wrap:wrap;gap:5px;padding:9px 12px;border-bottom:1px solid #e4e4e7}
+.chip{border:1px solid #d4d4d8;background:#fff;color:#111;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:999px;cursor:pointer}
+.chat{height:275px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:86%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.bot{align-self:flex-start;background:#f3f3f5;color:#111;border:1px solid #e4e4e7}
+.user{align-self:flex-end;background:#111;color:#fff}
+form.bar{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e4e4e7}
+input{width:100%;padding:9px 11px;border-radius:10px;background:#fff;color:#111;border:1.5px solid #d4d4d8;font-size:13px;outline:none}
+input:focus{border-color:#111}
+button.go{border:1.5px solid #111;border-radius:10px;padding:9px 14px;background:#111;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
+.mic{border:1.5px solid #d4d4d8;background:#f4f4f5;color:#111;border-radius:10px;padding:8px 11px;font-size:15px;cursor:pointer;flex-shrink:0}
+.mic.on{background:#111;color:#fff;border-color:#111}
+.lead{padding:12px;background:#fafafa;border-top:1px solid #e4e4e7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
 </style></head><body>
 <div class="card">
-  <div class="hero"><div style="display:flex;align-items:center;gap:10px">${cfg.logoData ? `<img src="${cfg.logoData}" alt="Logo" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.88);background:#fff;flex-shrink:0"/>` : ''}<h1 style="font-size:18px">${escapeHtml(cfg.name)}</h1></div><div style="font-size:12px;margin-top:4px;opacity:.92">📍 ${escapeHtml(cfg.city)} • ⏰ ${escapeHtml(cfg.time)}</div><div style="margin-top:8px;padding:6px 10px;border-radius:9px;background:rgba(0,0,0,.22);font-size:12px;font-weight:700">${escapeHtml(cfg.offer)}</div><div class="hbtns"><a class="hbtn" href="tel:+${escapeHtml((cfg.wa || '').replace(/\D/g, ''))}">📞 સીધો કોલ</a><a class="hbtn" href="${escapeHtml(cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city)))}" target="_blank" rel="noopener">📍 લોકેશન (Maps)</a></div></div>
-  <div class="chips"><button class="chip" onclick="ask('ભાવ અને સર્વિસ?')">💰 ભાવ</button><button class="chip" onclick="ask('દુકાનનો સમય?')">⏰ સમય</button><button class="chip" onclick="ask('સરનામું ક્યાં છે?')">📍 સરનામું</button><button class="chip" onclick="ask('ઓફર શું છે?')">🎁 ઓફર</button></div>
+  <div class="hero"><div class="htop">${cfg.logoData ? `<img src="${cfg.logoData}" alt="Logo" class="logo"/>` : ''}<div><h1 style="font-size:17.5px;line-height:1.25">${escapeHtml(cfg.name)}</h1><div style="font-size:11.5px;margin-top:3px;opacity:.92">${escapeHtml(cfg.city)} • ${escapeHtml(cfg.time)}</div></div></div></div>
+  <div class="sub"><div style="font-size:12px;font-weight:700">${escapeHtml(cfg.offer)}</div><div class="hbtns"><a class="hbtn b" href="tel:+${escapeHtml(cleanPhone)}">📞 સીધો કોલ</a><a class="hbtn w" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">📍 લોકેશન (Maps)</a></div></div>
+  <div class="chips"><button class="chip" onclick="ask('ભાવ અને સર્વિસ?')">ભાવ</button><button class="chip" onclick="ask('દુકાનનો સમય?')">સમય</button><button class="chip" onclick="ask('સરનામું ક્યાં છે?')">સરનામું</button><button class="chip" onclick="ask('ઓફર શું છે?')">ઓફર</button></div>
   <div id="chat" class="chat"></div>
-  <form class="bar" onsubmit="event.preventDefault();ask(inp.value);inp.value='';"><button type="button" id="micBtn" class="mic" onclick="startVoice()" title="ગુજરાતીમાં બોલીને પૂછો">🎙️</button><input id="inp" placeholder="ગુજરાતીમાં બોલો અથવા ટાઇપ કરો..."/><button class="go">મોકલો</button></form>
-  <div class="lead"><div style="font-size:12px;font-weight:700;color:#6ee7b7">📲 ફ્રી કોલબેક / WhatsApp ઇન્ક્વાયરી</div><form onsubmit="sendLead(event)"><div class="grid"><input id="ln" placeholder="તમારું નામ *" required/><input id="lp" type="tel" placeholder="મોબાઇલ નંબર *" required/></div><div style="display:flex;gap:6px"><input id="lr" placeholder="શું જોઈએ છે?"/><button class="go" style="background:#059669">WhatsApp</button></div></form></div>
+  <form class="bar" onsubmit="event.preventDefault();ask(inp.value);inp.value='';"><button type="button" id="micBtn" class="mic" onclick="startVoice()">🎙️</button><input id="inp" placeholder="ગુજરાતીમાં બોલો અથવા લખો..."/><button class="go">મોકલો</button></form>
+  <div class="lead"><div style="font-size:12px;font-weight:800">ફ્રી કોલબેક / WhatsApp ઇન્ક્વાયરી</div><form onsubmit="sendLead(event)"><div class="grid"><input id="ln" placeholder="તમારું નામ *" required/><input id="lp" type="tel" placeholder="મોબાઇલ નંબર *" required/></div><div style="display:flex;gap:6px"><input id="lr" placeholder="શું જોઈએ છે?"/><button class="go">WhatsApp</button></div></form></div>
 </div>
 <script>
 const C=${safeCfg},chat=document.getElementById('chat'),inp=document.getElementById('inp');
 function add(r,t){const d=document.createElement('div');d.className='b '+r;d.textContent=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
-add('bot','નમસ્તે! '+C.name+' માં આપનું સ્વાગત છે 🙏 ભાવ, સમય, સરનામું કે બુકિંગ વિશે કંઈ પણ પૂછો!');
-function ask(q){q=String(q||'').trim();if(!q)return;add('user',q);const l=q.toLowerCase(),lines=(C.services||'').split('\\n').filter(Boolean);let a='';if(/ભાવ|રેટ|price|rate|service|સર્વિસ/i.test(l))a='અમારી સર્વિસ અને ભાવ:\\n• '+lines.join('\\n• ');else if(/સમય|time|open|ક્યારે/i.test(l))a='⏰ સમય: '+C.time;else if(/સરનામું|address|location|ક્યાં/i.test(l))a='📍 સરનામું: '+C.city;else if(/ઓફર|offer|discount|છૂટ/i.test(l))a=C.offer;else a='આભાર! અમારી મુખ્ય સેવાઓ:\\n• '+lines.slice(0,3).join('\\n• ')+'\\n\\nવધુ માહિતી માટે નીચે WhatsApp ઇન્ક્વાયરી મોકલો.';setTimeout(()=>add('bot',a),220);}
-function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mb=document.getElementById('micBtn');if(!SR){add('bot','ℹ️ આ બ્રાઉઝરમાં માઇક સપોર્ટ નથી — તમે સીધું ટાઇપ કરીને પૂછી શકો છો.');return;}try{const r=new SR();r.lang='gu-IN';r.interimResults=false;mb.classList.add('on');mb.textContent='🔴';r.onresult=e=>{const t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value='';};r.onerror=()=>{add('bot','🎙️ અવાજ સંભળાયો નહીં, ફરી પ્રયાસ કરો અથવા ટાઇપ કરો.');};r.onend=()=>{mb.classList.remove('on');mb.textContent='🎙️';};r.start();}catch(_){mb.classList.remove('on');mb.textContent='🎙️';}}
+add('bot','નમસ્તે! '+C.name+' માં આપનું સ્વાગત છે 🙏 ભાવ, સમય, સરનામું કે બુકિંગ વિશે કંઈ પણ પૂછો.');
+function ask(q){q=String(q||'').trim();if(!q)return;add('user',q);const l=q.toLowerCase(),lines=(C.services||'').split('\\n').filter(Boolean);let a='';const qw=l.split(/\\s+/).filter(w=>w.length>=3);const ml=lines.filter(x=>qw.some(w=>x.toLowerCase().includes(w)));if(ml.length&&!/ભાવ|સર્વિસ|price|rate|service|બધા/i.test(l))a='હા, આ વિગત ઉપલબ્ધ છે:\\n• '+ml.join('\\n• ');else if(/ભાવ|રેટ|price|rate|service|સર્વિસ/i.test(l))a='અમારી સર્વિસ અને ભાવ:\\n• '+lines.join('\\n• ');else if(/સમય|time|open|ક્યારે/i.test(l))a='સમય: '+C.time;else if(/સરનામું|address|location|ક્યાં/i.test(l))a='સરનામું: '+C.city;else if(/ઓફર|offer|discount|છૂટ/i.test(l))a=C.offer;else a='આભાર! મુખ્ય સેવાઓ:\\n• '+lines.slice(0,3).join('\\n• ')+'\\n\\nવધુ માહિતી માટે નીચે WhatsApp ઇન્ક્વાયરી મોકલો.';setTimeout(()=>add('bot',a),200);}
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mb=document.getElementById('micBtn');if(!SR){add('bot','આ બ્રાઉઝરમાં માઇક સપોર્ટ નથી — સીધું ટાઇપ કરીને પૂછો.');return;}try{const r=new SR();r.lang='gu-IN';r.interimResults=false;mb.classList.add('on');mb.textContent='🔴';r.onresult=e=>{const t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value='';};r.onend=()=>{mb.classList.remove('on');mb.textContent='🎙️';};r.start();}catch(_){mb.classList.remove('on');mb.textContent='🎙️';}}
 function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(),r=lr.value.trim()||'માહિતી જોઈએ છે';if(C.sheetUrl){try{fetch(C.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({shop:C.name,name:n,phone:p,need:r,source:'AI Client Bot'})});}catch(_){}}window.open('https://wa.me/'+C.wa+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારું નામ '+n+' ('+p+') છે. મારે '+r),'_blank');ln.value='';lp.value='';lr.value='';add('bot','✅ તમારી વિગત સેવ થઈ ગઈ છે! અમારી ટીમ તરત સંપર્ક કરશે.');}
 <` + `/script></body></html>`;
       }
 
-      // Wire events
-      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      function exportClientFile() {
+        const htmlStr = buildStandaloneClientHtml();
+        const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        const safeName = (cfg.name.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'client') + '.html';
+        a.download = safeName;
+        a.click();
+        showToast('✅ ' + safeName + ' ડાઉનલોડ થઈ ગઈ!');
+      }
+
+      // Navigation bindings
+      document.querySelectorAll('.step-pill').forEach(b => b.addEventListener('click', () => goStep(b.dataset.step)));
+      document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => goStep(b.dataset.go)));
+      document.getElementById('btn-export-top').addEventListener('click', exportClientFile);
+      document.getElementById('btn-export-client').addEventListener('click', exportClientFile);
+
+      // Presets
       document.querySelectorAll('.preset-chip').forEach(b => {
         b.addEventListener('click', () => {
           const p = PRESETS[b.dataset.preset];
           if (!p) return;
+          const keepSheet = cfg.sheetUrl || '';
           cfg = JSON.parse(JSON.stringify(p));
+          cfg.sheetUrl = keepSheet;
           saveJson(STORAGE_CFG, cfg);
           fillForm();
           chatHistory = [];
-          showToast('✅ ' + cfg.name + ' લોડ થઈ ગયું!');
+          showToast('✅ ' + cfg.name + ' લોડ થઈ ગયું');
         });
       });
 
-      document.getElementById('btn-open-demo').addEventListener('click', () => switchTab('demo'));
-
-      document.getElementById('btn-pick-logo').addEventListener('click', () => {
-        document.getElementById('f-logo-file').click();
+      // Title color swatches
+      document.querySelectorAll('.swatch-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          applyTitleColor(b.dataset.color);
+          saveJson(STORAGE_CFG, cfg);
+        });
       });
 
+      // Logo upload + auto-compress
+      document.getElementById('btn-pick-logo').addEventListener('click', () => document.getElementById('f-logo-file').click());
       document.getElementById('btn-clear-logo').addEventListener('click', () => {
         cfg.logoData = '';
         saveJson(STORAGE_CFG, cfg);
         updateLogoThumb();
-        showToast('🗑️ લોગો હટાવી દીધો.');
+        showToast('લોગો હટાવી દીધો');
       });
-
       document.getElementById('f-logo-file').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -773,18 +1186,17 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
           img.onload = () => {
             const maxDim = 180;
             const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            const cw = Math.max(1, Math.round(img.width * scale));
-            const ch = Math.max(1, Math.round(img.height * scale));
             const c = document.createElement('canvas');
-            c.width = cw; c.height = ch;
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
             const ctx = c.getContext('2d');
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, cw, ch);
-            ctx.drawImage(img, 0, 0, cw, ch);
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
             cfg.logoData = c.toDataURL('image/jpeg', 0.84);
             saveJson(STORAGE_CFG, cfg);
             updateLogoThumb();
-            showToast('✅ દુકાનનો લોગો સેટ થઈ ગયો!');
+            showToast('✅ લોગો સેટ થઈ ગયો');
           };
           img.src = ev.target.result;
         };
@@ -792,278 +1204,316 @@ function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(
         e.target.value = '';
       });
 
-      document.querySelectorAll('.q-chip').forEach(b => {
-        b.addEventListener('click', () => askQuestion(b.dataset.q));
-      });
-
-      document.getElementById('pv-chat-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const inp = document.getElementById('pv-chat-input');
-        askQuestion(inp.value);
-        inp.value = '';
-      });
-
-      document.getElementById('pv-mic-btn').addEventListener('click', () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const micBtn = document.getElementById('pv-mic-btn');
-        if (!SR) {
-          showToast('ℹ️ આ બ્રાઉઝરમાં વોઇસ માઇક સપોર્ટ નથી — સીધું ટાઇપ કરો.');
-          return;
-        }
-        try {
-          const rec = new SR();
-          rec.lang = 'gu-IN';
-          rec.interimResults = false;
-          micBtn.classList.add('listening');
-          micBtn.textContent = '🔴';
-          showToast('🎙️ ગુજરાતીમાં બોલો... સાંભળી રહ્યું છે');
-          rec.onresult = ev => {
-            const spoken = ev.results[0][0].transcript;
-            document.getElementById('pv-chat-input').value = spoken;
-            askQuestion(spoken);
-            document.getElementById('pv-chat-input').value = '';
-          };
-          rec.onerror = () => {
-            showToast('🎙️ માઇક પરમિશન અથવા અવાજમાં ભૂલ — ફરી પ્રયાસ કરો.');
-          };
-          rec.onend = () => {
-            micBtn.classList.remove('listening');
-            micBtn.textContent = '🎙️';
-          };
-          rec.start();
-        } catch (_) {
-          micBtn.classList.remove('listening');
-          micBtn.textContent = '🎙️';
-        }
-      });
-
-      document.getElementById('pv-lead-form').addEventListener('submit', e => {
-        e.preventDefault();
-        const n = document.getElementById('l-name').value.trim();
-        const p = document.getElementById('l-phone').value.trim();
-        const need = document.getElementById('l-need').value.trim() || 'માહિતી / અપોઇન્ટમેન્ટ';
-        if (!n || !p) return;
-        leads.unshift({
-          name: n, phone: p, need, biz: cfg.name,
-          time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
-        });
-        saveJson(STORAGE_LEADS, leads);
-        document.getElementById('lead-count').textContent = leads.length;
-        document.getElementById('pv-lead-form').reset();
-        if (cfg.sheetUrl) {
-          try {
-            fetch(cfg.sheetUrl, {
-              method: 'POST',
-              mode: 'no-cors',
-              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ shop: cfg.name, name: n, phone: p, need, source: 'Live Demo' })
-            });
-          } catch (_) {}
-        }
-        showToast(cfg.sheetUrl ? '✅ લીડ Google Sheet + લોકલમાં સેવ થઈ ગઈ! WhatsApp ખુલી રહ્યું છે...' : '✅ લીડ સેવ થઈ ગઈ! WhatsApp ખુલી રહ્યું છે...');
-        const waUrl = `https://wa.me/${encodeURIComponent(cfg.wa)}?text=${encodeURIComponent(`નમસ્તે ${cfg.name}, મારું નામ ${n} (${p}) છે. મારે ${need} વિશે માહિતી જોઈએ છે.`)}`;
-        window.open(waUrl, '_blank', 'noopener');
-      });
-
-      document.getElementById('btn-export-client').addEventListener('click', () => {
-        const htmlStr = buildStandaloneClientHtml();
-        const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = (cfg.name.replace(/[^\w\u0A80-\u0AFF]+/g, '_') || 'client_ai_bot') + '.html';
-        a.click();
-        showToast('📦 ક્લાયન્ટની રેડી HTML ફાઇલ ડાઉનલોડ થઈ ગઈ!');
-      });
-
-      document.getElementById('btn-copy-embed').addEventListener('click', () => {
-        readForm();
-        const snippet = `<iframe src="https://YOUR-GITHUB-LINK/" style="width:100%;max-width:440px;height:680px;border:none;border-radius:20px;" title="${cfg.name} AI"></iframe>`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(snippet).then(() => showToast('📋 Embed કોડ કોપી થઈ ગયો!')).catch(() => showToast('Embed કોડ તૈયાર છે.'));
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = snippet; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-          showToast('📋 Embed કોડ કોપી થઈ ગયો!');
-        }
-      });
-
-      document.getElementById('btn-export-csv').addEventListener('click', () => {
-        if (!leads.length) { showToast('હજી કોઈ લીડ નથી.'); return; }
-        const csv = 'Name,Phone,Requirement,Business,Time\n' + leads.map(l =>
-          [l.name, l.phone, l.need, l.biz, l.time].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')
-        ).join('\n');
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'client_leads.csv';
-        a.click();
-        showToast('📥 લીડ્સ CSV ડાઉનલોડ થઈ ગઈ!');
-      });
-
-      document.getElementById('btn-clear-leads').addEventListener('click', () => {
-        leads = [];
-        saveJson(STORAGE_LEADS, leads);
-        renderLeads();
-        showToast('🗑️ બધી ટેસ્ટ લીડ્સ સાફ થઈ ગઈ.');
-      });
-
-      // Easy Price Builder: Quick Add + One-Tap Chips + Gujarati Voice Mic
+      // Easy Price Builder (Auto-Numbered 1., 2., 3.)
       function appendServiceLine(line) {
-        const clean = String(line || '').trim();
+        const clean = String(line || '').trim().replace(/^\d+[\.\)\-]\s*/, '');
         if (!clean) return;
-        const cur = fServices.value.trim();
-        fServices.value = cur ? (cur + '\n' + clean) : clean;
+        const existing = fServices.value.split('\n').map(x => x.trim()).filter(Boolean);
+        const nextNum = existing.length + 1;
+        existing.push(nextNum + '. ' + clean);
+        fServices.value = existing.join('\n');
         readForm();
       }
 
-      document.getElementById('btn-srv-add').addEventListener('click', () => {
-        const nm = document.getElementById('q-srv-name').value.trim();
-        const pr = document.getElementById('q-srv-price').value.trim();
-        if (!nm) { showToast('પહેલાં સર્વિસ કે પ્રોડક્ટનું નામ લખો.'); return; }
-        const formatted = pr ? `${nm}: ${pr.includes('₹') ? pr : '₹' + pr}` : nm;
-        appendServiceLine(formatted);
-        document.getElementById('q-srv-name').value = '';
-        document.getElementById('q-srv-price').value = '';
-        showToast('✅ નવી લાઇન ઉમેરાઈ ગઈ!');
-      });
-
-      document.querySelectorAll('.srv-quick').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appendServiceLine(btn.dataset.txt);
-          showToast('✅ ઉમેરાઈ ગયું!');
-        });
-      });
-
-      document.getElementById('btn-srv-mic').addEventListener('click', () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        const b = document.getElementById('btn-srv-mic');
-        if (!SR) {
-          showToast('ℹ️ માઇક સપોર્ટ નથી — ઉપરના ખાનામાં લખીને ➕ ઉમેરો દબાવો.');
+      // Saved Clients Library (Save / Load / Delete / JSON Backup & Restore)
+      function renderSavedClients() {
+        document.getElementById('saved-count').textContent = savedClients.length;
+        const bar = document.getElementById('saved-clients-bar');
+        if (!savedClients.length) {
+          bar.innerHTML = '<span style="font-size:11.5px;color:var(--muted);">હજી કોઈ ક્લાયન્ટ સેવ નથી — વિગત ભરીને "💾 આ ક્લાયન્ટ સેવ કરો" દબાવો.</span>';
           return;
         }
+        bar.innerHTML = savedClients.map((c, i) => `
+          <span style="display:inline-flex;align-items:center;border:1px solid #111;border-radius:999px;overflow:hidden;background:#fff;">
+            <button type="button" class="chip load-client-btn" data-idx="${i}" style="border:none;border-radius:0;padding:5px 10px;">${escapeHtml(c.name)}</button>
+            <button type="button" class="del-client-btn" data-idx="${i}" title="હટાવો" style="border:none;border-left:1px solid #e2e2e6;background:#f4f4f5;color:#111;padding:5px 8px;cursor:pointer;font-size:11px;font-weight:700;">✕</button>
+          </span>
+        `).join('');
+        bar.querySelectorAll('.load-client-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = savedClients[Number(btn.dataset.idx)];
+            if (!item) return;
+            cfg = JSON.parse(JSON.stringify(item));
+            saveJson(STORAGE_CFG, cfg);
+            fillForm();
+            chatHistory = [];
+            showToast('📂 "' + cfg.name + '" લોડ થઈ ગયું!');
+          });
+        });
+        bar.querySelectorAll('.del-client-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.idx);
+            const nm = savedClients[idx] ? savedClients[idx].name : '';
+            savedClients.splice(idx, 1);
+            saveJson(STORAGE_CLIENTS, savedClients);
+            renderSavedClients();
+            showToast('"' + nm + '" હટાવી દીધું');
+          });
+        });
+      }
+
+      document.getElementById('btn-save-client').addEventListener('click', () => {
+        readForm();
+        const idx = savedClients.findIndex(c => (c.name || '').toLowerCase() === cfg.name.toLowerCase());
+        const snapshot = JSON.parse(JSON.stringify(cfg));
+        if (idx >= 0) savedClients[idx] = snapshot;
+        else savedClients.unshift(snapshot);
+        saveJson(STORAGE_CLIENTS, savedClients);
+        renderSavedClients();
+        showToast('💾 "' + cfg.name + '" સેવ થઈ ગયું!');
+      });
+
+      document.getElementById('btn-backup-all').addEventListener('click', () => {
+        readForm();
+        const payload = { version: 4, exportedAt: new Date().toISOString(), current: cfg, clients: savedClients };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gcs_all_clients_backup.json';
+        a.click();
+        showToast('⬇ બધા ક્લાયન્ટની બેકઅપ ફાઇલ ડાઉનલોડ થઈ ગઈ!');
+      });
+
+      document.getElementById('btn-restore-all').addEventListener('click', () => document.getElementById('f-restore-file').click());
+      document.getElementById('f-restore-file').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed.clients)) {
+              savedClients = parsed.clients;
+              saveJson(STORAGE_CLIENTS, savedClients);
+              renderSavedClients();
+            }
+            if (parsed.current) {
+              cfg = parsed.current;
+              saveJson(STORAGE_CFG, cfg);
+              fillForm();
+            }
+            showToast('✅ બેકઅપ ફાઇલ સફળતાપૂર્વક રિસ્ટોર થઈ ગઈ!');
+          } catch (_) {
+            showToast('⚠️ આ ફાઇલ માન્ય બેકઅપ નથી.');
+          }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      // Photo Price-List Scanner (Optional Gemini Vision API — 1-time inline key)
+      document.getElementById('btn-scan-photo').addEventListener('click', () => {
+        let key = '';
+        try { key = localStorage.getItem(STORAGE_GKEY) || ''; } catch (_) {}
+        if (!key) {
+          document.getElementById('ocr-key-box').classList.toggle('hidden');
+          document.getElementById('f-ocr-key').focus();
+          return;
+        }
+        document.getElementById('f-scan-file').click();
+      });
+
+      document.getElementById('btn-save-ocr-key').addEventListener('click', () => {
+        const k = document.getElementById('f-ocr-key').value.trim();
+        if (!k) { showToast('પહેલાં Gemini API Key પેસ્ટ કરો'); return; }
+        try { localStorage.setItem(STORAGE_GKEY, k); } catch (_) {}
+        document.getElementById('ocr-key-box').classList.add('hidden');
+        showToast('✅ API Key સેવ થઈ ગઈ — હવે ફોટો પસંદ કરો');
+        document.getElementById('f-scan-file').click();
+      });
+
+      document.getElementById('f-scan-file').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        let key = '';
+        try { key = localStorage.getItem(STORAGE_GKEY) || ''; } catch (_) {}
+        if (!key) return;
+        const scanBtn = document.getElementById('btn-scan-photo');
+        scanBtn.textContent = '⏳ ફોટો વાંચે છે...';
         try {
-          const rec = new SR();
-          rec.lang = 'gu-IN';
-          rec.interimResults = false;
-          b.textContent = '🔴 બોલો... સાંભળે છે';
-          rec.onresult = ev => {
-            const spoken = ev.results[0][0].transcript;
-            appendServiceLine(spoken);
-            showToast('🎙️ "' + spoken + '" ઉમેરાઈ ગયું!');
-          };
-          rec.onerror = () => showToast('🎙️ અવાજ સંભળાયો નહીં, ફરી પ્રયાસ કરો.');
-          rec.onend = () => { b.textContent = '🎙️ બોલીને ભાવ ઉમેરો'; };
-          rec.start();
+          const b64 = await new Promise((resolve, reject) => {
+            const rd = new FileReader();
+            rd.onload = () => resolve(String(rd.result).split(',')[1]);
+            rd.onerror = reject;
+            rd.readAsDataURL(file);
+          });
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(key), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: 'Extract all products/services and their prices from this image. Return ONLY clean plain lines in the format "Product Name: ₹Price" (one per line, no markdown, no intro, preserve Gujarati or English names cleanly).' },
+                  { inline_data: { mime_type: file.type || 'image/jpeg', data: b64 } }
+                ]
+              }]
+            })
+          });
+          const data = await res.json();
+          const out = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+            ? data.candidates[0].content.parts.map(p => p.text || '').join('\n').trim()
+            : '';
+          if (!out) {
+            showToast('⚠️ ફોટોમાંથી ભાવ વાંચી શકાયા નહીં — API Key અથવા ફોટો ચેક કરો.');
+          } else {
+            out.split('\n').map(x => x.trim()).filter(Boolean).forEach(line => appendServiceLine(line));
+            showToast('✅ ફોટોમાંથી બધા ભાવ નંબર વાઇઝ ઉમેરાઈ ગયા!');
+          }
         } catch (_) {
-          b.textContent = '🎙️ બોલીને ભાવ ઉમેરો';
+          showToast('⚠️ ઇન્ટરનેટ અથવા API Key ચેક કરો.');
+        } finally {
+          scanBtn.textContent = '📷 રેટ-કાર્ડ ફોટો સ્કેન';
+          e.target.value = '';
         }
       });
 
-      // Smart Location Helper: Reverse Geocode (lat, lon -> readable address)
+      // Smart Location Helper
       async function fillAddressFromCoords(lat, lon) {
-        const cleanUrl = 'https://www.google.com/maps?q=' + lat + ',' + lon;
-        fMap.value = cleanUrl;
+        fMap.value = 'https://www.google.com/maps?q=' + lat + ',' + lon;
         readForm();
         try {
           const res = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=gu,en&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon));
           if (!res.ok) return;
           const d = await res.json();
           if (d && d.display_name) {
-            const parts = d.display_name.split(',').map(s => s.trim()).slice(0, 4).join(', ');
-            fCity.value = parts;
+            fCity.value = d.display_name.split(',').map(s => s.trim()).slice(0, 4).join(', ');
             readForm();
-            showToast('📍 લોકેશન અને સરનામું બંને સેટ થઈ ગયા!');
+            showToast('✅ લોકેશન અને સરનામું બંને સેટ થઈ ગયા');
           }
-        } catch (_) {
-          showToast('📍 GPS મેપ લોકેશન સેટ થઈ ગયું!');
-        }
+        } catch (_) { showToast('✅ GPS લોકેશન સેટ થઈ ગયું'); }
       }
 
-      // Extract URL & Coordinates if user pastes WhatsApp location message
       function parsePastedLocation(raw) {
         const txt = String(raw || '').trim();
         if (!txt) return;
         const urlMatch = txt.match(/https?:\/\/[^\s]+/i);
-        if (urlMatch && urlMatch[0] !== txt) {
-          fMap.value = urlMatch[0];
-        }
+        if (urlMatch && urlMatch[0] !== txt) fMap.value = urlMatch[0];
         const coordMatch = txt.match(/(?:@|q=|ll=|query=|place\/)(-?\d+\.\d+)[,\s]+(-?\d+\.\d+)/i) || txt.match(/(-?\d{1,2}\.\d{4,})[,\s]+(-?\d{1,3}\.\d{4,})/);
-        if (coordMatch) {
-          fillAddressFromCoords(coordMatch[1], coordMatch[2]);
-        } else if (urlMatch) {
-          readForm();
-          showToast('📍 Google Maps લિંક સેટ થઈ ગઈ!');
-        }
+        if (coordMatch) fillAddressFromCoords(coordMatch[1], coordMatch[2]);
+        else if (urlMatch) { readForm(); showToast('✅ Maps લિંક સેટ થઈ ગઈ'); }
       }
-
       fMap.addEventListener('change', () => parsePastedLocation(fMap.value));
       fMap.addEventListener('paste', () => setTimeout(() => parsePastedLocation(fMap.value), 60));
 
-      // 1. Live GPS Button
       document.getElementById('btn-gps-loc').addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          showToast('ℹ️ આ ફોન/બ્રાઉઝરમાં GPS સપોર્ટ નથી.');
-          return;
-        }
-        showToast('📡 તમારું GPS લોકેશન લઈ રહ્યું છે...');
+        if (!navigator.geolocation) { showToast('આ બ્રાઉઝરમાં GPS સપોર્ટ નથી'); return; }
+        showToast('📡 GPS લોકેશન લઈ રહ્યું છે...');
         navigator.geolocation.getCurrentPosition(
-          pos => {
-            const lat = pos.coords.latitude.toFixed(6);
-            const lon = pos.coords.longitude.toFixed(6);
-            fillAddressFromCoords(lat, lon);
-          },
-          () => showToast('⚠️ GPS પરમિશન આપો અથવા "સરનામું શોધો" વાપરો.'),
+          pos => fillAddressFromCoords(pos.coords.latitude.toFixed(6), pos.coords.longitude.toFixed(6)),
+          () => showToast('GPS પરમિશન આપો અથવા "સરનામું શોધો" વાપરો'),
           { enableHighAccuracy: true, timeout: 10000 }
         );
       });
 
-      // 2. Search short address -> pick exact location + auto-fill address & map link
       document.getElementById('btn-search-loc').addEventListener('click', async () => {
-        const q = (fCity.value.trim() || fName.value.trim());
+        const q = fCity.value.trim() || fName.value.trim();
         const box = document.getElementById('loc-results');
-        if (!q) {
-          showToast('પહેલાં ઉપર "સરનામું / વિસ્તાર" માં થોડુંક લખો (દા.ત. વરાછા સુરત).');
-          fCity.focus();
-          return;
-        }
+        if (!q) { showToast('પહેલાં સરનામું / વિસ્તાર લખો'); fCity.focus(); return; }
         box.classList.remove('hidden');
-        box.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:4px;">🔍 "' + escapeHtml(q) + '" શોધી રહ્યું છે...</div>';
+        box.innerHTML = '<div style="font-size:12px;color:var(--muted);">શોધી રહ્યું છે...</div>';
         try {
           const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=4&accept-language=gu,en&q=' + encodeURIComponent(q));
           const items = await res.json();
           if (!items || !items.length) {
-            box.innerHTML = '<div style="font-size:12px;color:#fca5a5;padding:4px;">કોઈ લોકેશન મળ્યું નહીં — થોડું અલગ સરનામું (દા.ત. વિસ્તાર + શહેર) લખીને ફરી શોધો.</div>';
+            box.innerHTML = '<div style="font-size:12px;color:var(--muted);">કોઈ લોકેશન મળ્યું નહીં — વિસ્તાર + શહેર લખીને ફરી શોધો.</div>';
             return;
           }
-          box.innerHTML = items.map((it, idx) =>
-            `<button type="button" class="loc-item" data-idx="${idx}">📍 ${escapeHtml(it.display_name)}</button>`
-          ).join('');
+          box.innerHTML = items.map((it, idx) => `<button type="button" class="loc-item" data-idx="${idx}">📍 ${escapeHtml(it.display_name)}</button>`).join('');
           box.querySelectorAll('.loc-item').forEach(btn => {
             btn.addEventListener('click', () => {
               const chosen = items[Number(btn.dataset.idx)];
               if (!chosen) return;
-              const shortAddr = chosen.display_name.split(',').map(s => s.trim()).slice(0, 4).join(', ');
-              fCity.value = shortAddr;
+              fCity.value = chosen.display_name.split(',').map(s => s.trim()).slice(0, 4).join(', ');
               fMap.value = 'https://www.google.com/maps?q=' + chosen.lat + ',' + chosen.lon;
               readForm();
               box.classList.add('hidden');
-              showToast('✅ સરનામું અને Google Maps પિન બંને સેટ થઈ ગયા!');
+              showToast('✅ સરનામું અને Maps પિન સેટ થઈ ગયા');
             });
           });
-        } catch (_) {
-          box.innerHTML = '<div style="font-size:12px;color:#fca5a5;padding:4px;">ઇન્ટરનેટ ચેક કરો અથવા સીધી Google Maps લિંક પેસ્ટ કરો.</div>';
-        }
+        } catch (_) { box.innerHTML = '<div style="font-size:12px;color:var(--muted);">ઇન્ટરનેટ ચેક કરો અથવા Maps લિંક પેસ્ટ કરો.</div>'; }
       });
 
-      // 3. Test Map Pin button
       document.getElementById('btn-test-map').addEventListener('click', () => {
         readForm();
         const url = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
         window.open(url, '_blank', 'noopener');
       });
 
+      // Live Demo Chat & Lead Form
+      document.querySelectorAll('.q-chip').forEach(b => b.addEventListener('click', () => askQuestion(b.dataset.q)));
+      document.getElementById('pv-chat-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('pv-chat-input');
+        askQuestion(inp.value);
+        inp.value = '';
+      });
+      document.getElementById('pv-mic-btn').addEventListener('click', () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const mb = document.getElementById('pv-mic-btn');
+        if (!SR) { showToast('માઇક સપોર્ટ નથી — સીધું ટાઇપ કરો'); return; }
+        try {
+          const rec = new SR();
+          rec.lang = 'gu-IN';
+          rec.interimResults = false;
+          mb.textContent = '🔴';
+          rec.onresult = ev => { askQuestion(ev.results[0][0].transcript); };
+          rec.onend = () => { mb.textContent = '🎙️'; };
+          rec.start();
+        } catch (_) { mb.textContent = '🎙️'; }
+      });
+
+      document.getElementById('pv-lead-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const n = document.getElementById('l-name').value.trim();
+        const p = document.getElementById('l-phone').value.trim();
+        const need = document.getElementById('l-need').value.trim() || 'માહિતી / બુકિંગ';
+        if (!n || !p) return;
+        leads.unshift({
+          name: n, phone: p, need, biz: cfg.name,
+          time: new Date().toLocaleTimeString('gu-IN', { hour: '2-digit', minute: '2-digit' })
+        });
+        saveJson(STORAGE_LEADS, leads);
+        renderLeads();
+        document.getElementById('pv-lead-form').reset();
+        if (cfg.sheetUrl) {
+          try {
+            fetch(cfg.sheetUrl, {
+              method: 'POST', mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ shop: cfg.name, name: n, phone: p, need, source: 'Live Demo' })
+            });
+          } catch (_) {}
+        }
+        showToast(cfg.sheetUrl ? '✅ લીડ Google Sheet માં સેવ થઈ ગઈ' : '✅ લીડ સેવ થઈ ગઈ');
+        window.open(`https://wa.me/${encodeURIComponent(cfg.wa)}?text=${encodeURIComponent(`નમસ્તે ${cfg.name}, મારું નામ ${n} (${p}) છે. મારે ${need} વિશે માહિતી જોઈએ છે.`)}`, '_blank', 'noopener');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        if (!leads.length) { showToast('હજી કોઈ લીડ નથી'); return; }
+        const csv = 'Name,Phone,Requirement,Business,Time\n' + leads.map(l =>
+          [l.name, l.phone, l.need, l.biz, l.time].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',')
+        ).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'gcs_leads.csv';
+        a.click();
+      });
+
+      document.getElementById('btn-clear-leads').addEventListener('click', () => {
+        leads = [];
+        saveJson(STORAGE_LEADS, leads);
+        renderLeads();
+        showToast('બધી ટેસ્ટ લીડ્સ સાફ થઈ ગઈ');
+      });
+
+      // Auto-save on input
+      [fName, fWa, fCity, fTime, fOffer, fServices, fMap, fSheet].forEach(el => {
+        el.addEventListener('input', readForm);
+      });
+
       fillForm();
-      renderLeads();
+      renderSavedClients();
     })();
   </script>
 </body>
