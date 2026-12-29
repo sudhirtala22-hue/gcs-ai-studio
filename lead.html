@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v17</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v18</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -782,6 +782,12 @@
           <button type="button" class="btn btn-soft" data-go="3">✎ ફેરફાર કરો</button>
         </div>
 
+                <div class="field" style="margin-bottom:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:#fafafa;">
+          <label style="font-size:12px;">⚡ Live Hybrid AI URL (વૈકલ્પિક — Vercel Gemini + DeepSeek)</label>
+          <input id="f-ai-url" type="url" placeholder="ખાલી રાખો = 100% ઓફલાઇન v18 | અથવા https://your-app.vercel.app/api/chat" style="font-size:12.5px;" />
+          <div class="hint" style="margin-top:4px;">ખાલી રાખશો તો બોટ 100% ઓફલાઇન સ્માર્ટ ફિલ્ટરથી ચાલશે. Vercel URL મૂકશો તો Gemini → DeepSeek → ઓફલાઇન (3-લેયર) ચાલશે.</div>
+        </div>
+
         <!-- Clean Minimal B&W Client Preview -->
         <div class="phone-frame" id="client-preview">
           <div class="client-hero">
@@ -956,6 +962,7 @@
       const fServices = document.getElementById('f-services');
       const fMap = document.getElementById('f-map');
       const fSheet = document.getElementById('f-sheet');
+      const fAiUrl = document.getElementById('f-ai-url');
 
       function applyTitleColor(color) {
         const c = color || '#1d4ed8';
@@ -986,6 +993,7 @@
         fServices.value = cfg.services || '';
         fMap.value = cfg.mapUrl || '';
         fSheet.value = cfg.sheetUrl || '';
+        if (fAiUrl) fAiUrl.value = cfg.aiApiUrl || localStorage.getItem('gcs_default_ai_url_v1') || '';
         applyTitleColor(cfg.titleColor || '#1d4ed8');
         updateLogoThumb();
       }
@@ -1000,9 +1008,11 @@
           services: fServices.value.trim(),
           mapUrl: (fMap.value || '').trim(),
           sheetUrl: (fSheet.value || '').trim(),
+          aiApiUrl: (fAiUrl ? fAiUrl.value : '').trim(),
           titleColor: cfg.titleColor || '#1d4ed8',
           logoData: cfg.logoData || ''
         };
+        if (cfg.aiApiUrl) localStorage.setItem('gcs_default_ai_url_v1', cfg.aiApiUrl);
         saveJson(STORAGE_CFG, cfg);
       }
 
@@ -1106,24 +1116,77 @@
         return cats.slice(0, 10);
       }
 
+      function cleanItemText(line) {
+        return String(line || '')
+          .replace(/^\s*\d+[\.\)\-:]\s*/, '')
+          .replace(/^\s*[•\-\*]\s*/, '')
+          .replace(/\[[^\]]{1,40}\]\s*/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function extractPriceNum(line) {
+        const m = String(line || '').match(/(?:₹|rs\.?|inr)\s*([\d,]+)/i) || String(line || '').match(/\b([\d,]{3,6})\b/);
+        if (!m) return null;
+        const n = parseInt(m[1].replace(/,/g, ''), 10);
+        return isNaN(n) ? null : n;
+      }
+
+      function parseBudgetFilter(q) {
+        const low = String(q || '').toLowerCase();
+        const numMatch = low.match(/(\d{3,6})/);
+        const num = numMatch ? parseInt(numMatch[1], 10) : null;
+        const wantCheap = /સસ્ત|ઓછ|cheap|low|budget|starting|શરૂ/i.test(low);
+        const wantBest = /બેસ્ટ|મોંઘ|premium|top|high|પ્રીમિયમ/i.test(low);
+        const isUnder = num && /અંદર|નીચે|સુધી|ઓછ|under|below|upto|max|less|within/i.test(low);
+        const isAbove = num && /ઉપર|વધુ|above|over|min|more/i.test(low);
+        return { num, isUnder, isAbove, wantCheap, wantBest };
+      }
+
       function getSmartReply(q) {
         const low = q.toLowerCase();
         const lines = (cfg.services || '').split('\n').map(x => x.trim()).filter(Boolean);
-        const terms = expandQueryTerms(low);
-        const isGenericPrice = /^(ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|menu|list|all|બધા|ભાવ અને સર્વિસ\??)$/i.test(q.trim());
-        const matchedLines = isGenericPrice ? [] : lines.filter(l => {
-          const ll = l.toLowerCase();
-          return terms.some(w => w.length >= 2 && ll.includes(w));
+        const terms = expandQueryTerms(low).filter(w => !/^\d+$/.test(w) && !/^(ની|અંદર|માટે|જોઈએ|બતાવો|ભાવ|કિંમત|under|below|price|rate|for|in|rs)$/.test(w));
+        const budget = parseBudgetFilter(low);
+        const isGenericPrice = /^(ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|menu|list|all|બધા|બધા ભાવ|ભાવ અને સર્વિસ\??)$/i.test(q.trim());
+
+        let scored = lines.map(raw => {
+          const clean = cleanItemText(raw);
+          const ll = raw.toLowerCase();
+          const price = extractPriceNum(raw);
+          let score = 0;
+          terms.forEach(w => { if (w.length >= 2 && ll.includes(w)) score += (w.length >= 4 ? 3 : 1); });
+          return { raw, clean, price, score };
         });
-        if (matchedLines.length) {
-          const shown = matchedLines.slice(0, 20);
-          const extra = matchedLines.length > 20 ? `\n...અને બીજા ${matchedLines.length - 20} વિકલ્પો ઉપલબ્ધ છે.` : '';
-          return `હા, "${q}" માટે ઉપલબ્ધ ભાવ:\n• ${shown.join('\n• ')}${extra}\n\n📩 આ ભાવ બુક કરવા અથવા ફોટો મોકલવા નીચે WhatsApp દબાવો.`;
+
+        let matched = isGenericPrice ? [] : scored.filter(x => x.score > 0);
+        if (!matched.length && (budget.isUnder || budget.isAbove || budget.wantCheap || budget.wantBest)) {
+          matched = scored.filter(x => x.price !== null);
+        }
+        if (budget.isUnder) {
+          const under = matched.filter(x => x.price !== null && x.price <= budget.num);
+          if (under.length) matched = under;
+        } else if (budget.isAbove) {
+          const above = matched.filter(x => x.price !== null && x.price >= budget.num);
+          if (above.length) matched = above;
+        }
+        if (budget.wantCheap) {
+          matched.sort((a, b) => (a.price || 999999) - (b.price || 999999));
+        } else if (budget.wantBest) {
+          matched.sort((a, b) => (b.price || 0) - (a.price || 0));
+        } else {
+          matched.sort((a, b) => b.score - a.score || (a.price || 999999) - (b.price || 999999));
+        }
+
+        if (matched.length) {
+          const top = matched.slice(0, 5);
+          const extra = matched.length > 5 ? `\n(બીજા ${matched.length - 5} વિકલ્પો પણ ઉપલબ્ધ છે — વધુ ચોક્કસ નામ લખો)` : '';
+          return `હા, તમારી જરૂરિયાત મુજબના શ્રેષ્ઠ વિકલ્પો:\n\n` + top.map(x => `• ${x.clean}`).join('\n') + extra + `\n\n📩 આમાંથી બુક કરવા નીચે WhatsApp દબાવો.`;
         }
         if (/ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|cost|service|ketla|bhav|menu|list/i.test(low)) {
-          const shown = lines.slice(0, 20);
-          const extra = lines.length > 20 ? `\n...કુલ ${lines.length} આઇટમ છે — ઉપરનું કેટેગરી બટન દબાવો અથવા નામ લખો.` : '';
-          return `અમારી મુખ્ય સર્વિસ અને ભાવ:\n• ${shown.join('\n• ')}${extra}\n\nઓફર: ${cfg.offer}`;
+          const top = scored.slice(0, 6);
+          const extra = scored.length > 6 ? `\n(કુલ ${scored.length} સેવાઓ છે — ઉપરનું કેટેગરી બટન દબાવો અથવા નામ/બજેટ લખો)` : '';
+          return `અમારી મુખ્ય સેવાઓ અને ભાવ:\n\n` + top.map(x => `• ${x.clean}`).join('\n') + extra + `\n\nઓફર: ${cfg.offer}`;
         }
         if (/સમય|ટાઈમ|ટાઇમ|ક્યારે|ખુલે|બંધ|time|open|close|hours|kyare/i.test(low)) {
           return `સમય: ${cfg.time}\nસરનામું: ${cfg.city}`;
@@ -1137,7 +1200,7 @@
         if (/બુકિંગ|અપોઇન્ટમેન્ટ|કોલ|નંબર|ફોન|book|appointment|call|contact|whatsapp/i.test(low)) {
           return `તરત બુકિંગ અથવા કોલબેક માટે નીચે નામ અને મોબાઇલ નંબર નાખીને "WhatsApp" દબાવો.`;
         }
-        return `આભાર! ${cfg.name} ની મુખ્ય સેવાઓ:\n• ${lines.slice(0, 4).join('\n• ')}\n\nસરનામું: ${cfg.city} | સમય: ${cfg.time}`;
+        return `આભાર! ${cfg.name} ની મુખ્ય સેવાઓ:\n\n` + scored.slice(0, 4).map(x => `• ${x.clean}`).join('\n') + `\n\nસરનામું: ${cfg.city} | સમય: ${cfg.time}`;
       }
 
       function askQuestion(q) {
@@ -1169,7 +1232,7 @@
         `).join('');
       }
 
-      // Build Minimal Black & White Standalone Client HTML (v17: Auto-Categories + Smart Bilingual Search + Per-Price WhatsApp Book + Photo/Prescription WhatsApp)
+      // Build Minimal Black & White Standalone Client HTML (v18: Offline Smart Filter + Optional Live Hybrid AI Gemini/DeepSeek Proxy + Photo Check)
       function buildStandaloneClientHtml() {
         readForm();
         const tCol = cfg.titleColor || '#1d4ed8';
@@ -1180,6 +1243,8 @@
         const mapHref = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
         const cleanPhone = (cfg.wa || '').replace(/\D/g, '');
         const photoWaHref = 'https://wa.me/' + encodeURIComponent(cleanPhone) + '?text=' + encodeURIComponent('નમસ્તે ' + cfg.name + ', હું મારો ફોટો / પ્રિસ્ક્રિપ્શન મોકલું છું — કૃપા કરીને ભાવ અને વિગત જણાવશો.');
+        const hasLiveAi = !!(cfg.aiApiUrl && cfg.aiApiUrl.trim());
+        const aiPhotoBtnHtml = hasLiveAi ? `<button type="button" id="aiCamBtn" class="mic" title="ફોટો / પ્રિસ્ક્રિપ્શન AI થી ચેક કરો" onclick="document.getElementById('aiCamIn').click()">📷</button><input type="file" id="aiCamIn" accept="image/*" style="display:none" onchange="handleAiPhoto(this)"/>` : '';
         return `<!DOCTYPE html>
 <html lang="gu"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>${escapeHtml(cfg.name)} — 24×7 AI Assistant</title>${cfg.logoData ? `<link rel="icon" href="${cfg.logoData}"/>` : ''}
@@ -1198,36 +1263,41 @@ body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f7;color:#11
 .chips{display:flex;flex-wrap:wrap;gap:5px;padding:9px 12px;border-bottom:1px solid #e4e4e7}
 .chip{border:1px solid #d4d4d8;background:#fff;color:#111;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:999px;cursor:pointer}
 .chip.cat{border-color:#111;background:#111;color:#fff}
-.chat{height:285px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.b{max-width:88%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.chat{height:295px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:88%;padding:9px 12px;border-radius:13px;font-size:13px;line-height:1.52;white-space:pre-wrap}
 .bot{align-self:flex-start;background:#f3f3f5;color:#111;border:1px solid #e4e4e7}
 .user{align-self:flex-end;background:#111;color:#fff}
 .wa-inline{display:inline-flex;align-items:center;gap:5px;margin-top:8px;padding:6px 11px;border-radius:9px;background:#111;color:#fff;text-decoration:none;font-size:11.5px;font-weight:700}
+.ai-tag{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.22)}
 form.bar{display:flex;gap:6px;padding:10px 12px;border-top:1px solid #e4e4e7}
 input{width:100%;padding:9px 11px;border-radius:10px;background:#fff;color:#111;border:1.5px solid #d4d4d8;font-size:13px;outline:none}
 input:focus{border-color:#111}
 button.go{border:1.5px solid #111;border-radius:10px;padding:9px 14px;background:#111;color:#fff;font-weight:700;cursor:pointer;white-space:nowrap}
-.mic{border:1.5px solid #d4d4d8;background:#f4f4f5;color:#111;border-radius:10px;padding:8px 11px;font-size:15px;cursor:pointer;flex-shrink:0}
+.mic{border:1.5px solid #d4d4d8;background:#f4f4f5;color:#111;border-radius:10px;padding:8px 10px;font-size:15px;cursor:pointer;flex-shrink:0}
 .mic.on{background:#111;color:#fff;border-color:#111}
 .lead{padding:12px;background:#fafafa;border-top:1px solid #e4e4e7}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
 </style></head><body>
 <div class="card">
-  <div class="hero"><div class="htop">${cfg.logoData ? `<img src="${cfg.logoData}" alt="Logo" class="logo"/>` : ''}<div><h1 style="font-size:17.5px;line-height:1.25">${escapeHtml(cfg.name)}</h1><div style="font-size:11.5px;margin-top:3px;opacity:.92">${escapeHtml(cfg.city)} • ${escapeHtml(cfg.time)}</div></div></div></div>
+  <div class="hero"><div class="htop">${cfg.logoData ? `<img src="${cfg.logoData}" alt="Logo" class="logo"/>` : ''}<div><h1 style="font-size:17.5px;line-height:1.25">${escapeHtml(cfg.name)}<span class="ai-tag">${hasLiveAi ? '⚡ Live AI' : '● Smart Bot'}</span></h1><div style="font-size:11.5px;margin-top:3px;opacity:.92">${escapeHtml(cfg.city)} • ${escapeHtml(cfg.time)}</div></div></div></div>
   <div class="sub"><div style="font-size:12px;font-weight:700">${escapeHtml(cfg.offer)}</div><div class="hbtns"><a class="hbtn b" href="tel:+${escapeHtml(cleanPhone)}">📞 સીધો કોલ</a><a class="hbtn w" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">📍 લોકેશન (Maps)</a><a class="hbtn full" href="${escapeHtml(photoWaHref)}" target="_blank" rel="noopener">📸 ફોટો / પ્રિસ્ક્રિપ્શન WhatsApp કરો</a></div></div>
   <div class="chips">${catBtnsHtml}<button class="chip" onclick="ask('ભાવ અને સર્વિસ?')">બધા ભાવ</button><button class="chip" onclick="ask('દુકાનનો સમય?')">સમય</button><button class="chip" onclick="ask('સરનામું ક્યાં છે?')">સરનામું</button><button class="chip" onclick="ask('ઓફર શું છે?')">ઓફર</button></div>
   <div id="chat" class="chat"></div>
-  <form class="bar" onsubmit="event.preventDefault();ask(inp.value);inp.value='';"><button type="button" id="micBtn" class="mic" onclick="startVoice()">🎙️</button><input id="inp" placeholder="ગુજરાતી અથવા English માં બોલો/લખો..."/><button class="go">મોકલો</button></form>
+  <form class="bar" onsubmit="event.preventDefault();ask(inp.value);inp.value='';">${aiPhotoBtnHtml}<button type="button" id="micBtn" class="mic" onclick="startVoice()">🎙️</button><input id="inp" placeholder="ગુજરાતી અથવા English માં બોલો/લખો..."/><button class="go">મોકલો</button></form>
   <div class="lead"><div style="font-size:12px;font-weight:800">ફ્રી કોલબેક / WhatsApp ઇન્ક્વાયરી</div><form onsubmit="sendLead(event)"><div class="grid"><input id="ln" placeholder="તમારું નામ *" required/><input id="lp" type="tel" placeholder="મોબાઇલ નંબર *" required/></div><div style="display:flex;gap:6px"><input id="lr" placeholder="શું જોઈએ છે?"/><button class="go">WhatsApp</button></div></form></div>
 </div>
 <script>
 const C=${safeCfg},SYN=${safeSyn},chat=document.getElementById('chat'),inp=document.getElementById('inp'),WA=(C.wa||'').replace(/\\D/g,'');
-function add(r,t,waTopic){const d=document.createElement('div');d.className='b '+r;const sp=document.createElement('div');sp.textContent=t;d.appendChild(sp);if(r==='bot'&&waTopic&&WA){const a=document.createElement('a');a.className='wa-inline';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારે "'+waTopic+'" ના ભાવ અને બુકિંગ વિશે માહિતી જોઈએ છે.');a.textContent='📩 આ બુક કરો / WhatsApp';d.appendChild(a);}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;}
-add('bot','નમસ્તે! '+C.name+' માં આપનું સ્વાગત છે 🙏 ઉપરના બટન દબાવો અથવા કોઈ પણ પ્રોડક્ટનો ભાવ પૂછો.');
+function add(r,t,waTopic){const d=document.createElement('div');d.className='b '+r;const sp=document.createElement('div');sp.textContent=t;d.appendChild(sp);if(r==='bot'&&waTopic&&WA){const a=document.createElement('a');a.className='wa-inline';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારે "'+waTopic+'" ના ભાવ અને બુકિંગ વિશે માહિતી જોઈએ છે.');a.textContent='📩 આ બુક કરો / WhatsApp';d.appendChild(a);}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+add('bot','નમસ્તે! '+C.name+' માં આપનું સ્વાગત છે 🙏 તમને શું જોઈએ છે અથવા તમારું બજેટ કેટલું છે તે પૂછો (દા.ત. "₹1500 ની અંદર બ્લુ કટ").');
+function cleanLine(s){return String(s||'').replace(/^\\s*\\d+[\\.\\)\\-:]\\s*/,'').replace(/^\\s*[•\\-\\*]\\s*/,'').replace(/\\[[^\\]]{1,40}\\]\\s*/g,'').replace(/\\s+/g,' ').trim();}
+function getPrice(s){const m=String(s||'').match(/(?:₹|rs\\.?|inr)\\s*([\\d,]+)/i)||String(s||'').match(/\\b([\\d,]{3,6})\\b/);if(!m)return null;const n=parseInt(m[1].replace(/,/g,''),10);return isNaN(n)?null:n;}
 function expandQ(q){const raw=String(q||'').toLowerCase().replace(/[\\[\\]\\(\\)\\.,\\?!:₹\\-]/g,' ').split(/\\s+/).filter(w=>w.length>=2);const s=new Set(raw);raw.forEach(w=>{if(w.length>=4)s.add(w.slice(0,4));SYN.forEach(g=>{if(g.some(x=>x===w||(w.length>=3&&x.includes(w))||(x.length>=3&&w.includes(x))))g.forEach(x=>s.add(x));});});return Array.from(s);}
-function ask(q){q=String(q||'').trim();if(!q)return;add('user',q);const l=q.toLowerCase(),lines=(C.services||'').split('\\n').map(x=>x.trim()).filter(Boolean);const isGen=/^(ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|menu|list|all|બધા|બધા ભાવ|ભાવ અને સર્વિસ\\??)$/i.test(q);const terms=expandQ(l);const ml=isGen?[]:lines.filter(x=>{const xl=x.toLowerCase();return terms.some(w=>w.length>=2&&xl.includes(w));});let a='',topic='';if(ml.length){const sh=ml.slice(0,22),ex=ml.length>22?'\\n...અને બીજા '+(ml.length-22)+' વિકલ્પો છે.':'';a='હા, "'+q+'" માટે ઉપલબ્ધ ભાવ:\\n• '+sh.join('\\n• ')+ex;topic=q;}else if(/ભાવ|રેટ|price|rate|service|સર્વિસ|bhav|ketla/i.test(l)){const sh=lines.slice(0,22),ex=lines.length>22?'\\n...કુલ '+lines.length+' આઇટમ છે — ઉપરનું કેટેગરી બટન દબાવો અથવા નામ લખો.':'';a='અમારી સર્વિસ અને ભાવ:\\n• '+sh.join('\\n• ')+ex;topic='ભાવ અને સર્વિસ';}else if(/સમય|time|open|ક્યારે/i.test(l)){a='સમય: '+C.time+'\\nસરનામું: '+C.city;}else if(/સરનામું|address|location|ક્યાં/i.test(l)){a='સરનામું: '+C.city+'\\nસમય: '+C.time;}else if(/ઓફર|offer|discount|છૂટ/i.test(l)){a=C.offer;topic='ખાસ ઓફર';}else{a='આભાર! મુખ્ય સેવાઓ:\\n• '+lines.slice(0,4).join('\\n• ')+'\\n\\nકોઈ ખાસ પ્રોડક્ટ કે ફોટા માટે નીચે WhatsApp કરો.';topic=q;}setTimeout(()=>add('bot',a,topic),200);}
+function offlineReply(q){const l=q.toLowerCase(),lines=(C.services||'').split('\\n').map(x=>x.trim()).filter(Boolean);const isGen=/^(ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|menu|list|all|બધા|બધા ભાવ|ભાવ અને સર્વિસ\\??)$/i.test(q);const terms=expandQ(l).filter(w=>!/^\\d+$/.test(w)&&!/^(ની|અંદર|માટે|જોઈએ|બતાવો|ભાવ|કિંમત|under|below|price|rate|for|in|rs)$/.test(w));const nm=l.match(/(\\d{3,6})/),num=nm?parseInt(nm[1],10):null;const isUnder=num&&/અંદર|નીચે|સુધી|ઓછ|under|below|upto|max|less|within/i.test(l);const isAbove=num&&/ઉપર|વધુ|above|over|min|more/i.test(l);const cheap=/સસ્ત|ઓછ|cheap|low|budget|starting|શરૂ/i.test(l);const best=/બેસ્ટ|મોંઘ|premium|top|high|પ્રીમિયમ/i.test(l);let sc=lines.map(raw=>{const cl=cleanLine(raw),rl=raw.toLowerCase(),pr=getPrice(raw);let pts=0;terms.forEach(w=>{if(w.length>=2&&rl.includes(w))pts+=(w.length>=4?3:1);});return{raw,cl,pr,pts};});let ml=isGen?[]:sc.filter(x=>x.pts>0);if(!ml.length&&(isUnder||isAbove||cheap||best))ml=sc.filter(x=>x.pr!==null);if(isUnder){const u=ml.filter(x=>x.pr!==null&&x.pr<=num);if(u.length)ml=u;}else if(isAbove){const a=ml.filter(x=>x.pr!==null&&x.pr>=num);if(a.length)ml=a;}if(cheap)ml.sort((a,b)=>(a.pr||999999)-(b.pr||999999));else if(best)ml.sort((a,b)=>(b.pr||0)-(a.pr||0));else ml.sort((a,b)=>b.pts-a.pts||(a.pr||999999)-(b.pr||999999));let a='',topic='';if(ml.length){const sh=ml.slice(0,5),ex=ml.length>5?'\\n(બીજા '+(ml.length-5)+' વિકલ્પો પણ ઉપલબ્ધ છે — વધુ ચોક્કસ નામ લખો)':'';a='હા, તમારી જરૂરિયાત મુજબના શ્રેષ્ઠ વિકલ્પો:\\n\\n'+sh.map(x=>'• '+x.cl).join('\\n')+ex;topic=q;}else if(/ભાવ|રેટ|price|rate|service|સર્વિસ|bhav|ketla/i.test(l)){const sh=sc.slice(0,6),ex=sc.length>6?'\\n(કુલ '+sc.length+' સેવાઓ છે — ઉપરનું કેટેગરી બટન દબાવો અથવા નામ/બજેટ લખો)':'';a='અમારી મુખ્ય સેવાઓ અને ભાવ:\\n\\n'+sh.map(x=>'• '+x.cl).join('\\n')+ex;topic='ભાવ અને સર્વિસ';}else if(/સમય|time|open|ક્યારે/i.test(l)){a='સમય: '+C.time+'\\nસરનામું: '+C.city;}else if(/સરનામું|address|location|ક્યાં/i.test(l)){a='સરનામું: '+C.city+'\\nસમય: '+C.time;}else if(/ઓફર|offer|discount|છૂટ/i.test(l)){a=C.offer;topic='ખાસ ઓફર';}else{a='આભાર! મુખ્ય સેવાઓ:\\n\\n'+sc.slice(0,4).map(x=>'• '+x.cl).join('\\n')+'\\n\\nકોઈ ખાસ પ્રોડક્ટ કે ફોટા માટે નીચે WhatsApp કરો.';topic=q;}return{a,topic};}
+async function ask(q,imgB64,imgMime){q=String(q||'').trim();if(!q&&!imgB64)return;add('user',imgB64?(q||'📷 ફોટો / પ્રિસ્ક્રિપ્શન મોકલ્યું'):q);if(C.aiApiUrl){const waitEl=add('bot','⏳ AI ચેક કરી રહ્યું છે...');try{const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),16000);const r=await fetch(C.aiApiUrl,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({shopName:C.name,city:C.city,time:C.time,offer:C.offer,services:C.services,question:q||'આ ફોટો / પ્રિસ્ક્રિપ્શન વાંચીને અમારી દુકાનના યોગ્ય ભાવ બતાવો.',imageBase64:imgB64||'',imageMime:imgMime||''})});clearTimeout(tm);if(r.ok){const d=await r.json();if(d&&d.reply){waitEl.remove();add('bot',d.reply,q||'AI સલાહ / બુકિંગ');return;}}}catch(_){}waitEl.remove();}const res=offlineReply(q||'ભાવ');setTimeout(()=>add('bot',res.a,res.topic),120);}
+function handleAiPhoto(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const parts=String(r.result||'').split(',');if(parts[1])ask(inp.value.trim()||'આ પ્રિસ્ક્રિપ્શન / ફોટો જોઈને યોગ્ય વિકલ્પ અને ભાવ બતાવો.',parts[1],f.type||'image/jpeg');el.value='';inp.value='';};r.readAsDataURL(f);}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mb=document.getElementById('micBtn');if(!SR){add('bot','આ બ્રાઉઝરમાં માઇક સપોર્ટ નથી — સીધું ટાઇપ કરીને પૂછો.');return;}try{const r=new SR();r.lang='gu-IN';r.interimResults=false;mb.classList.add('on');mb.textContent='🔴';r.onresult=e=>{const t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value='';};r.onend=()=>{mb.classList.remove('on');mb.textContent='🎙️';};r.start();}catch(_){mb.classList.remove('on');mb.textContent='🎙️';}}
-function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(),r=lr.value.trim()||'માહિતી જોઈએ છે';if(C.sheetUrl){try{fetch(C.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({shop:C.name,name:n,phone:p,need:r,source:'AI Client Bot'})});}catch(_){}}window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારું નામ '+n+' ('+p+') છે. મારે '+r),'_blank');ln.value='';lp.value='';lr.value='';add('bot','✅ તમારી વિગત સેવ થઈ ગઈ છે! અમારી ટીમ તરત સંપર્ક કરશે.');}
+function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(),r=lr.value.trim()||'માહિતી જોઈએ છે';if(C.sheetUrl){try{fetch(C.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({shop:C.name,name:n,phone:p,need:r,source:'AI Client Bot v18'})});}catch(_){}}window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારું નામ '+n+' ('+p+') છે. મારે '+r),'_blank');ln.value='';lp.value='';lr.value='';add('bot','✅ તમારી વિગત સેવ થઈ ગઈ છે! અમારી ટીમ તરત સંપર્ક કરશે.');}
 <` + `/script></body></html>`;
       }
 
