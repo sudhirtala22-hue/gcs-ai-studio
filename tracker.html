@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>GCS Smart AI — ક્લાયન્ટ અને ₹500 રિન્યુઅલ ટ્રેકર</title>
+  <style>
+    :root { --primary: #1d4ed8; --ink: #111111; --muted: #52525b; --bg: #f5f5f7; --card: #ffffff; --line: #e4e4e7; --ok: #15803d; --due: #dc2626; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans Gujarati', 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 40px; }
+    .topbar { background: var(--primary); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; }
+    .top-in { max-width: 720px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .top-in h1 { font-size: 16.5px; font-weight: 800; }
+    .top-in .sub { font-size: 11px; opacity: 0.9; }
+    .wrap { max-width: 720px; margin: 14px auto; padding: 0 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi { background: var(--card); border: 1.5px solid var(--ink); border-radius: 13px; padding: 11px 8px; text-align: center; }
+    .kpi .num { font-size: 17px; font-weight: 900; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .card-title { font-size: 14px; font-weight: 800; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .field { margin-bottom: 8px; }
+    label { display: block; font-size: 11.5px; font-weight: 700; color: #3f3f46; margin-bottom: 3px; }
+    input, select { width: 100%; padding: 8px 10px; border: 1.5px solid #d4d4d8; border-radius: 9px; font-size: 13px; font-family: inherit; background: #fff; color: var(--ink); outline: none; }
+    input:focus, select:focus { border-color: var(--ink); }
+    .btn { border: 1.5px solid var(--ink); border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-decoration: none; }
+    .btn-black { background: var(--ink); color: #fff; }
+    .btn-blue { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-soft { background: #fff; color: var(--ink); }
+    .btn-ok { background: var(--ok); color: #fff; border-color: var(--ok); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab { border: 1.5px solid #d4d4d8; background: #fff; color: var(--ink); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .c-item { border: 1.5px solid var(--line); border-radius: 13px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .c-item.is-due { border-color: #fca5a5; background: #fffbfb; }
+    .c-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .c-name { font-size: 15px; font-weight: 800; }
+    .badge { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge.paid { background: #dcfce7; color: #166534; }
+    .badge.due { background: #fee2e2; color: #991b1b; }
+    .c-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .c-url { font-family: monospace; font-size: 11px; color: var(--primary); word-break: break-all; margin-top: 4px; display: block; text-decoration: none; }
+    .hidden { display: none; }
+    .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; display: none; z-index: 99; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-in">
+      <div>
+        <h1>📊 GCS ક્લાયન્ટ &amp; રિન્યુઅલ ટ્રેકર</h1>
+        <div class="sub" id="month-label">ચાલુ મહિનો</div>
+      </div>
+      <a href="./lead.html" class="btn btn-soft" style="padding:6px 10px;font-size:11.5px;">← સ્ટુડિયો</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num" id="k-total">0</div><div class="lbl">કુલ ક્લાયન્ટ</div></div>
+      <div class="kpi"><div class="num" id="k-due" style="color:var(--due);">₹0</div><div class="lbl">આ મહિને બાકી</div></div>
+      <div class="kpi"><div class="num" id="k-mrr" style="color:var(--ok);">₹0</div><div class="lbl">માસિક ફિક્સ (MRR)</div></div>
+    </div>
+
+    <!-- Agency Quick Link Generator -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">📋 નવા ક્લાયન્ટને મોકલવાની ફોર્મ લિંક (1-ક્લિક)</div>
+      <div class="grid2">
+        <div class="field" style="margin-bottom:0;">
+          <label>તમારો એજન્સી WhatsApp નંબર (91 સાથે)</label>
+          <input id="agency-wa" type="tel" placeholder="દા.ત. 919825012345" oninput="saveAgencyWa()" />
+        </div>
+        <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;">
+          <button type="button" class="btn btn-blue" style="width:100%;" onclick="copyIntakeLink()">🔗 ક્લાયન્ટ ફોર્મ લિંક કોપી</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Client Card -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="form-heading">➕ નવો ક્લાયન્ટ ઉમેરો</div>
+        <button type="button" class="btn btn-soft" onclick="toggleAddForm()">ખોલો / બંધ</button>
+      </div>
+      <form id="add-form" class="hidden" onsubmit="saveClient(event)">
+        <input type="hidden" id="edit-id" value="" />
+        <div class="grid2">
+          <div class="field"><label>દુકાનનું નામ *</label><input id="c-name" required placeholder="દા.ત. Alok Optical" /></div>
+          <div class="field"><label>માલિક &amp; WhatsApp *</label><input id="c-wa" type="tel" required placeholder="919687434250" /></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>gcs-clients ફાઈલ નામ *</label><input id="c-file" required placeholder="દા.ત. Alokoptical_index.html" /></div>
+          <div class="field"><label>માસિક કેર ફી (₹)</label><input id="c-fee" type="number" value="500" /></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>રિન્યુઅલ તારીખ (1 થી 31)</label><input id="c-day" type="number" min="1" max="31" value="1" /></div>
+          <div class="field"><label>નોંધ (ઓફર / પેકેજ)</label><input id="c-note" placeholder="દા.ત. Starter ₹3000 Paid" /></div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-black">💾 ક્લાયન્ટ સેવ કરો</button>
+          <button type="button" class="btn btn-soft" onclick="resetAddForm()">રદ કરો</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Filter & List -->
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="tab active" onclick="setFilter('all',this)">બધા</button>
+        <button type="button" class="tab" onclick="setFilter('due',this)">🔴 બાકી (Due)</button>
+        <button type="button" class="tab" onclick="setFilter('paid',this)">🟢 ભરાઈ ગયેલ (Paid)</button>
+      </div>
+      <div class="field"><input id="q-search" type="search" placeholder="🔍 દુકાનનું નામ કે નંબર શોધો..." oninput="render()" /></div>
+      <div id="client-list"></div>
+    </div>
+
+    <!-- Backup / Restore -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:8px;">☁️ ડેટા બેકઅપ અને એક્સપોર્ટ</div>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn btn-black" onclick="exportJson()">⬇ JSON બેકઅપ ડાઉનલોડ</button>
+        <button type="button" class="btn btn-soft" onclick="document.getElementById('imp-file').click()">⬆ બેકઅપ રિસ્ટોર</button>
+        <input type="file" id="imp-file" accept=".json" style="display:none;" onchange="importJson(this)" />
+        <a href="https://billmitra-ai.vercel.app/" target="_blank" rel="noopener" class="btn btn-blue">🧾 BillMitra AI ખોલો</a>
+      </div>
+    </div>
+  </main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const KEY_DATA = 'gcs_agency_clients_tracker_v1';
+    const KEY_WA = 'gcs_agency_owner_wa_v1';
+    const CLIENTS_BASE = 'https://sudhirtala22-hue.github.io/gcs-clients/';
+    let currentFilter = 'all';
+
+    function curYM() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2300);
+    }
+
+    function loadClients() {
+      try {
+        const raw = localStorage.getItem(KEY_DATA);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return [{
+        id: 'c_alok_1',
+        name: 'Alok Optical',
+        wa: '919687434250',
+        file: 'Alokoptical_index.html',
+        fee: 500,
+        day: 1,
+        paidYM: curYM(),
+        note: 'પ્રથમ લાઇવ શોકેસ ક્લાયન્ટ (સરથાણા, સુરત)'
+      }];
+    }
+
+    let clients = loadClients();
+    function persist() { localStorage.setItem(KEY_DATA, JSON.stringify(clients)); }
+
+    function saveAgencyWa() {
+      localStorage.setItem(KEY_WA, document.getElementById('agency-wa').value.trim());
+    }
+
+    function copyIntakeLink() {
+      const wa = (document.getElementById('agency-wa').value || '').replace(/\D/g, '');
+      const base = window.location.href.replace(/tracker\.html.*$/, 'form.html');
+      const link = wa ? `${base}?wa=${wa}` : base;
+      navigator.clipboard.writeText(link).then(() => showToast('✅ ક્લાયન્ટ ફોર્મ લિંક કોપી થઈ ગઈ!'));
+    }
+
+    function toggleAddForm(forceOpen) {
+      const f = document.getElementById('add-form');
+      if (forceOpen === true) f.classList.remove('hidden');
+      else f.classList.toggle('hidden');
+    }
+
+    function resetAddForm() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('c-name').value = '';
+      document.getElementById('c-wa').value = '';
+      document.getElementById('c-file').value = '';
+      document.getElementById('c-fee').value = '500';
+      document.getElementById('c-day').value = '1';
+      document.getElementById('c-note').value = '';
+      document.getElementById('form-heading').textContent = '➕ નવો ક્લાયન્ટ ઉમેરો';
+      document.getElementById('add-form').classList.add('hidden');
+    }
+
+    function saveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const obj = {
+        id: id || ('c_' + Date.now()),
+        name: document.getElementById('c-name').value.trim(),
+        wa: document.getElementById('c-wa').value.replace(/\D/g, ''),
+        file: document.getElementById('c-file').value.trim(),
+        fee: parseInt(document.getElementById('c-fee').value, 10) || 500,
+        day: parseInt(document.getElementById('c-day').value, 10) || 1,
+        note: document.getElementById('c-note').value.trim(),
+        paidYM: ''
+      };
+      if (id) {
+        const idx = clients.findIndex(x => x.id === id);
+        if (idx >= 0) { obj.paidYM = clients[idx].paidYM || ''; clients[idx] = obj; }
+      } else {
+        clients.unshift(obj);
+      }
+      persist();
+      resetAddForm();
+      render();
+      showToast('✅ ક્લાયન્ટ સેવ થઈ ગયો!');
+    }
+
+    function editClient(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('edit-id').value = c.id;
+      document.getElementById('c-name').value = c.name;
+      document.getElementById('c-wa').value = c.wa;
+      document.getElementById('c-file').value = c.file;
+      document.getElementById('c-fee').value = c.fee;
+      document.getElementById('c-day').value = c.day;
+      document.getElementById('c-note').value = c.note || '';
+      document.getElementById('form-heading').textContent = '✎ ક્લાયન્ટ એડિટ કરો';
+      toggleAddForm(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function togglePaid(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      const ym = curYM();
+      c.paidYM = (c.paidYM === ym) ? '' : ym;
+      persist();
+      render();
+      showToast(c.paidYM === ym ? '✅ આ મહિનાનું Paid માર્ક થયું!' : '🔴 Due માર્ક થયું');
+    }
+
+    function deleteClient(id) {
+      if (!confirm('આ ક્લાયન્ટ લિસ્ટમાંથી કાઢી નાખવો છે?')) return;
+      clients = clients.filter(x => x.id !== id);
+      persist();
+      render();
+    }
+
+    function sendReminder(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      const msg = `નમસ્તે ${c.name} ભાઈ 🙏\nતમારા 24×7 AI ચેટબોટનો આ મહિનાનો Monthly Care & Support ચાર્જ *₹${c.fee}* બાકી છે.\n\nજો આ મહિને તમારે કોઈ *નવી ઓફર કે ભાવ અપડેટ* કરાવવા હોય તો અહીં મેસેજ કરી દેજો, અમે તરત અપડેટ કરી આપીશું.\nઆભાર! — GCS Smart AI`;
+      window.open(`https://wa.me/${c.wa}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function setFilter(f, btn) {
+      currentFilter = f;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function render() {
+      const ym = curYM();
+      document.getElementById('month-label').textContent = 'ચાલુ મહિનો: ' + ym;
+      const q = (document.getElementById('q-search').value || '').toLowerCase();
+
+      let totalMrr = 0, totalDue = 0;
+      clients.forEach(c => {
+        totalMrr += (c.fee || 0);
+        if (c.paidYM !== ym) totalDue += (c.fee || 0);
+      });
+      document.getElementById('k-total').textContent = clients.length;
+      document.getElementById('k-due').textContent = '₹' + totalDue.toLocaleString('en-IN');
+      document.getElementById('k-mrr').textContent = '₹' + totalMrr.toLocaleString('en-IN');
+
+      const list = clients.filter(c => {
+        const isPaid = c.paidYM === ym;
+        if (currentFilter === 'due' && isPaid) return false;
+        if (currentFilter === 'paid' && !isPaid) return false;
+        if (q && !(c.name.toLowerCase().includes(q) || (c.wa || '').includes(q) || (c.file || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      const box = document.getElementById('client-list');
+      if (!list.length) {
+        box.innerHTML = '<div style="text-align:center;color:#71717a;font-size:13px;padding:18px;">કોઈ ક્લાયન્ટ મળ્યો નથી.</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(c => {
+        const isPaid = c.paidYM === ym;
+        const liveUrl = CLIENTS_BASE + encodeURIComponent(c.file || '');
+        return `
+          <div class="c-item ${isPaid ? '' : 'is-due'}">
+            <div class="c-top">
+              <div>
+                <div class="c-name">${esc(c.name)}</div>
+                <div class="c-meta">📞 ${esc(c.wa)} &nbsp;•&nbsp; ₹${c.fee}/મહિનો (તારીખ ${c.day})</div>
+                ${c.note ? `<div class="c-meta">📝 ${esc(c.note)}</div>` : ''}
+                <a class="c-url" href="${liveUrl}" target="_blank" rel="noopener">🌐 ${esc(c.file)}</a>
+              </div>
+              <span class="badge ${isPaid ? 'paid' : 'due'}">${isPaid ? '🟢 Paid' : '🔴 Due'}</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn ${isPaid ? 'btn-soft' : 'btn-ok'}" onclick="togglePaid('${c.id}')">${isPaid ? '↩ Due કરો' : '✅ Paid માર્ક કરો'}</button>
+              <button type="button" class="btn btn-black" onclick="sendReminder('${c.id}')">📲 ₹${c.fee} WhatsApp</button>
+              <button type="button" class="btn btn-soft" onclick="editClient('${c.id}')">✎</button>
+              <button type="button" class="btn btn-soft" onclick="deleteClient('${c.id}')">🗑️</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(clients, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gcs_clients_tracker_backup_${curYM()}.json`;
+      a.click();
+      showToast('✅ બેકઅપ ફાઈલ ડાઉનલોડ થઈ!');
+    }
+
+    function importJson(el) {
+      const f = el.files && el.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (Array.isArray(parsed)) { clients = parsed; persist(); render(); showToast('✅ બેકઅપ રિસ્ટોર થઈ ગયો!'); }
+        } catch (_) { showToast('ખોટી JSON ફાઈલ છે'); }
+      };
+      r.readAsText(f);
+      el.value = '';
+    }
+
+    document.getElementById('agency-wa').value = localStorage.getItem(KEY_WA) || '';
+    render();
+  </script>
+</body>
+</html>
