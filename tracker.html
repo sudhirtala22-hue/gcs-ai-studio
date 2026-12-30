@@ -120,13 +120,20 @@
       <div id="client-list"></div>
     </div>
 
-        <!-- Remote Lock status.json Generator -->
+        <!-- Remote Lock 1-Tap Auto-Push -->
     <div class="card">
-      <div class="card-title" style="margin-bottom:6px;">🔒 પેમેન્ટ બાકી હોય તો 1-ક્લિક Remote Block (`status.json`)</div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">નીચે કોઈપણ ક્લાયન્ટ પર <strong>🔒 Block</strong> દબાવો → પછી અહીંથી <strong>status.json કોપી</strong> કરી <code style="font-size:11px;">gcs-clients/status.json</code> માં પેસ્ટ કરી Commit કરો.</div>
+      <div class="card-head" style="margin-bottom:6px;">
+        <div class="card-title">🔒 1-ટચ ઓટો Lock / Unlock (GitHub Auto-Push)</div>
+        <span id="gh-status-badge" class="badge due">⚪ ટોકન બાકી</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">ફક્ત 1 વાર GitHub Token સેવ કરો — પછી નીચે <strong>🔒 Block / 🔓 Unblock</strong> દબાવતા જ સીધું લાઇવ લોક-અનલોક થઈ જશે!</div>
+      <div class="field" style="margin-bottom:8px;">
+        <label>GitHub Token (ફક્ત તમારા ફોનમાં જ સુરક્ષિત રહેશે)</label>
+        <input id="gh-token" type="password" placeholder="github_pat_... અહીં પેસ્ટ કરો" oninput="saveGhToken()" />
+      </div>
       <div class="btn-row" style="margin-top:0;">
-        <button type="button" class="btn btn-black" onclick="copyStatusJson()">📋 status.json કોપી કરો</button>
-        <a href="https://github.com/sudhirtala22-hue/gcs-clients/blob/main/status.json" target="_blank" rel="noopener" class="btn btn-soft">🌐 GitHub status.json ખોલો</a>
+        <button type="button" class="btn btn-black" onclick="pushStatusToGitHub()">⚡ અત્યારે લાઇવ Sync કરો</button>
+        <button type="button" class="btn btn-soft" onclick="copyStatusJson()">📋 JSON કોપી</button>
       </div>
     </div>
 
@@ -146,6 +153,9 @@
   <script>
     const KEY_DATA = 'gcs_agency_clients_tracker_v1';
     const KEY_WA = 'gcs_agency_owner_wa_v1';
+    const KEY_GH = 'gcs_gh_token_v1';
+    const GH_OWNER = 'sudhirtala22-hue';
+    const GH_REPO = 'gcs-clients';
     const CLIENTS_BASE = 'https://sudhirtala22-hue.github.io/gcs-clients/';
     let currentFilter = 'all';
 
@@ -199,24 +209,89 @@
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
-    function toggleBlock(id) {
-      const c = clients.find(x => x.id === id);
-      if (!c) return;
-      c.paused = !c.paused;
-      persist();
-      render();
-      showToast(c.paused ? '🔒 ક્લાયન્ટ Paused માર્ક થયો — હવે status.json કોપી કરી GitHub માં સેવ કરો' : '🔓 ક્લાયન્ટ Active થયો — status.json અપડેટ કરો');
+    function saveGhToken() {
+      const tok = (document.getElementById('gh-token').value || '').trim();
+      localStorage.setItem(KEY_GH, tok);
+      updateGhBadge();
     }
 
-    function copyStatusJson() {
+    function updateGhBadge() {
+      const tok = (localStorage.getItem(KEY_GH) || '').trim();
+      const b = document.getElementById('gh-status-badge');
+      if (!b) return;
+      if (tok) { b.className = 'badge paid'; b.textContent = '🟢 1-ટચ ઓટો રેડી'; }
+      else { b.className = 'badge due'; b.textContent = '⚪ ટોકન બાકી'; }
+    }
+
+    function buildStatusJson() {
       const out = {};
       clients.forEach(c => {
         const st = c.paused ? 'paused' : 'active';
         if (c.name) out[c.name] = st;
         if (c.file) out[c.file] = st;
       });
-      navigator.clipboard.writeText(JSON.stringify(out, null, 2))
-        .then(() => showToast('✅ status.json કોપી થઈ ગયું! હવે GitHub gcs-clients/status.json માં પેસ્ટ કરો.'));
+      return JSON.stringify(out, null, 2) + '\n';
+    }
+
+    async function pushStatusToGitHub(customMsg) {
+      const tok = (localStorage.getItem(KEY_GH) || '').trim();
+      if (!tok) {
+        showToast('⚠️ પહેલાં ઉપર GitHub Token પેસ્ટ કરો (અથવા JSON કોપી વાપરો)');
+        return false;
+      }
+      showToast('⏳ GitHub પર લાઇવ અપડેટ થઈ રહ્યું છે...');
+      const apiUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/status.json`;
+      const headers = {
+        'Authorization': 'Bearer ' + tok,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+      try {
+        let sha = '';
+        const gRes = await fetch(apiUrl + '?t=' + Date.now(), { headers, cache: 'no-store' });
+        if (gRes.ok) {
+          const gData = await gRes.json();
+          sha = gData.sha || '';
+        }
+        const jsonStr = buildStatusJson();
+        const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+        const payload = {
+          message: customMsg || 'Update client lock status from GCS Tracker',
+          content: b64
+        };
+        if (sha) payload.sha = sha;
+        const pRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(payload) });
+        if (pRes.ok) {
+          showToast('✅ લાઇવ અપડેટ થઈ ગયું! (30–60 સેકન્ડમાં અસર દેખાશે)');
+          return true;
+        } else {
+          const err = await pRes.json().catch(() => ({}));
+          showToast('❌ GitHub Error: ' + (err.message || pRes.status));
+          return false;
+        }
+      } catch (e) {
+        showToast('❌ નેટવર્ક એરર — ફરી પ્રયત્ન કરો');
+        return false;
+      }
+    }
+
+    async function toggleBlock(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      c.paused = !c.paused;
+      persist();
+      render();
+      const tok = (localStorage.getItem(KEY_GH) || '').trim();
+      if (tok) {
+        await pushStatusToGitHub((c.paused ? 'Lock ' : 'Unlock ') + c.name);
+      } else {
+        showToast(c.paused ? '🔒 Paused માર્ક થયું — ટોકન મૂકો તો ઓટો-પુશ થશે' : '🔓 Active માર્ક થયું');
+      }
+    }
+
+    function copyStatusJson() {
+      navigator.clipboard.writeText(buildStatusJson())
+        .then(() => showToast('✅ status.json કોપી થઈ ગયું!'));
     }
 
     function toggleAddForm(forceOpen) {
@@ -386,6 +461,8 @@
     }
 
     document.getElementById('agency-wa').value = localStorage.getItem(KEY_WA) || '';
+    document.getElementById('gh-token').value = localStorage.getItem(KEY_GH) || '';
+    updateGhBadge();
     render();
   </script>
 </body>
