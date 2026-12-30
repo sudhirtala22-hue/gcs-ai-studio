@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v18</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v19</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -771,7 +771,8 @@
 
     <!-- STEP 4: LIVE DEMO, EXPORT & LEADS -->
     <section id="step-4" class="hidden">
-      <div class="card">
+      <div id="lockOv" class="lock-ov"><div class="lock-box"><div style="font-size:34px;margin-bottom:8px">🔒</div><h2 style="font-size:18px;margin-bottom:8px">સર્વિસ હાલ ટેમ્પરરી બંધ છે</h2><p style="font-size:13px;color:#52525b;line-height:1.55">આ 24×7 AI ચેટબોટનું માસિક રિન્યુઅલ બાકી હોવાથી હાલ હોલ્ડ પર રાખવામાં આવેલ છે. તરત ચાલુ કરાવવા માટે <strong>GCS Smart AI</strong> નો સંપર્ક કરો.</p></div></div>
+<div class="card">
         <div class="step-head">
           <div class="step-title">4. લાઇવ ડેમો &amp; ક્લાયન્ટ ફાઇલ</div>
           <div class="step-tag">પેજ 4 / 4</div>
@@ -1277,6 +1278,7 @@ button.go{border:1.5px solid #111;border-radius:10px;padding:9px 14px;background
 .mic.on{background:#111;color:#fff;border-color:#111}
 .lead{padding:12px;background:#fafafa;border-top:1px solid #e4e4e7}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+.lock-ov{position:fixed;inset:0;background:rgba(15,23,42,.95);color:#fff;z-index:9999;display:none;align-items:center;justify-content:center;padding:22px;text-align:center}.lock-box{max-width:360px;background:#fff;color:#111;border-radius:18px;padding:24px 20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 </style></head><body>
 <div class="card">
   <div class="hero"><div class="htop">${cfg.logoData ? `<img src="${cfg.logoData}" alt="Logo" class="logo"/>` : ''}<div><h1 style="font-size:17.5px;line-height:1.25">${escapeHtml(cfg.name)}<span class="ai-tag">${hasLiveAi ? '⚡ Live AI' : '● Smart Bot'}</span></h1><div style="font-size:11.5px;margin-top:3px;opacity:.92">${escapeHtml(cfg.city)} • ${escapeHtml(cfg.time)}</div></div></div></div>
@@ -1289,6 +1291,7 @@ button.go{border:1.5px solid #111;border-radius:10px;padding:9px 14px;background
 <script>
 const C=${safeCfg},SYN=${safeSyn},chat=document.getElementById('chat'),inp=document.getElementById('inp'),WA=(C.wa||'').replace(/\\D/g,'');
 function add(r,t,waTopic){const d=document.createElement('div');d.className='b '+r;const sp=document.createElement('div');sp.textContent=t;d.appendChild(sp);if(r==='bot'&&waTopic&&WA){const a=document.createElement('a');a.className='wa-inline';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારે "'+waTopic+'" ના ભાવ અને બુકિંગ વિશે માહિતી જોઈએ છે.');a.textContent='📩 આ બુક કરો / WhatsApp';d.appendChild(a);}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+(async function chkLock(){try{const r=await fetch('./status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const st=await r.json();const fn=(location.pathname.split('/').pop()||'').toLowerCase();const nm=(C.name||'').toLowerCase().trim();let val='';Object.keys(st||{}).forEach(k=>{const kl=k.toLowerCase().trim();if(kl===nm||kl===fn)val=String(st[k]||'').toLowerCase().trim();});if(val==='paused'||val==='blocked'||val==='off'){document.getElementById('lockOv').style.display='flex';}}catch(_){}})();
 add('bot','નમસ્તે! '+C.name+' માં આપનું સ્વાગત છે 🙏 તમને શું જોઈએ છે અથવા તમારું બજેટ કેટલું છે તે પૂછો (દા.ત. "₹1500 ની અંદર બ્લુ કટ").');
 function cleanLine(s){return String(s||'').replace(/^\\s*\\d+[\\.\\)\\-:]\\s*/,'').replace(/^\\s*[•\\-\\*]\\s*/,'').replace(/\\[[^\\]]{1,40}\\]\\s*/g,'').replace(/\\s+/g,' ').trim();}
 function getPrice(s){const m=String(s||'').match(/(?:₹|rs\\.?|inr)\\s*([\\d,]+)/i)||String(s||'').match(/\\b([\\d,]{3,6})\\b/);if(!m)return null;const n=parseInt(m[1].replace(/,/g,''),10);return isNaN(n)?null:n;}

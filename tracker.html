@@ -75,8 +75,9 @@
           <label>તમારો એજન્સી WhatsApp નંબર (91 સાથે)</label>
           <input id="agency-wa" type="tel" placeholder="દા.ત. 919825012345" oninput="saveAgencyWa()" />
         </div>
-        <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;">
-          <button type="button" class="btn btn-blue" style="width:100%;" onclick="copyIntakeLink()">🔗 ક્લાયન્ટ ફોર્મ લિંક કોપી</button>
+        <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;gap:6px;">
+          <button type="button" class="btn btn-ok" style="flex:1;" onclick="shareIntakeWA()">📲 WhatsApp શેર</button>
+          <button type="button" class="btn btn-blue" onclick="copyIntakeLink()">🔗 કોપી</button>
         </div>
       </div>
     </div>
@@ -117,6 +118,16 @@
       </div>
       <div class="field"><input id="q-search" type="search" placeholder="🔍 દુકાનનું નામ કે નંબર શોધો..." oninput="render()" /></div>
       <div id="client-list"></div>
+    </div>
+
+        <!-- Remote Lock status.json Generator -->
+    <div class="card">
+      <div class="card-title" style="margin-bottom:6px;">🔒 પેમેન્ટ બાકી હોય તો 1-ક્લિક Remote Block (`status.json`)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">નીચે કોઈપણ ક્લાયન્ટ પર <strong>🔒 Block</strong> દબાવો → પછી અહીંથી <strong>status.json કોપી</strong> કરી <code style="font-size:11px;">gcs-clients/status.json</code> માં પેસ્ટ કરી Commit કરો.</div>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn btn-black" onclick="copyStatusJson()">📋 status.json કોપી કરો</button>
+        <a href="https://github.com/sudhirtala22-hue/gcs-clients/blob/main/status.json" target="_blank" rel="noopener" class="btn btn-soft">🌐 GitHub status.json ખોલો</a>
+      </div>
     </div>
 
     <!-- Backup / Restore -->
@@ -178,6 +189,34 @@
       const base = window.location.href.replace(/tracker\.html.*$/, 'form.html');
       const link = wa ? `${base}?wa=${wa}` : base;
       navigator.clipboard.writeText(link).then(() => showToast('✅ ક્લાયન્ટ ફોર્મ લિંક કોપી થઈ ગઈ!'));
+    }
+
+    function shareIntakeWA() {
+      const wa = (document.getElementById('agency-wa').value || '').replace(/\D/g, '');
+      const base = window.location.href.replace(/tracker\.html.*$/, 'form.html');
+      const link = wa ? `${base}?wa=${wa}` : base;
+      const msg = `નમસ્તે ભાઈ 🙏\nતમારી દુકાનનો 24×7 AI ચેટબોટ અને QR પોસ્ટર તૈયાર કરવા માટે કૃપા કરીને નીચેનું 2-મિનિટનું ફોર્મ ભરીને મોકલી આપો:\n\n👉 ${link}\n\n(ફોર્મ સબમિટ કર્યા પછી તમારો લોગો અને રેટ-કાર્ડનો ફોટો અહીં WhatsApp પર મોકલી દેજો.)`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function toggleBlock(id) {
+      const c = clients.find(x => x.id === id);
+      if (!c) return;
+      c.paused = !c.paused;
+      persist();
+      render();
+      showToast(c.paused ? '🔒 ક્લાયન્ટ Paused માર્ક થયો — હવે status.json કોપી કરી GitHub માં સેવ કરો' : '🔓 ક્લાયન્ટ Active થયો — status.json અપડેટ કરો');
+    }
+
+    function copyStatusJson() {
+      const out = {};
+      clients.forEach(c => {
+        const st = c.paused ? 'paused' : 'active';
+        if (c.name) out[c.name] = st;
+        if (c.file) out[c.file] = st;
+      });
+      navigator.clipboard.writeText(JSON.stringify(out, null, 2))
+        .then(() => showToast('✅ status.json કોપી થઈ ગયું! હવે GitHub gcs-clients/status.json માં પેસ્ટ કરો.'));
     }
 
     function toggleAddForm(forceOpen) {
@@ -311,11 +350,12 @@
                 ${c.note ? `<div class="c-meta">📝 ${esc(c.note)}</div>` : ''}
                 <a class="c-url" href="${liveUrl}" target="_blank" rel="noopener">🌐 ${esc(c.file)}</a>
               </div>
-              <span class="badge ${isPaid ? 'paid' : 'due'}">${isPaid ? '🟢 Paid' : '🔴 Due'}</span>
+              <span class="badge ${c.paused ? 'due' : (isPaid ? 'paid' : 'due')}">${c.paused ? '🔒 Blocked' : (isPaid ? '🟢 Paid' : '🔴 Due')}</span>
             </div>
             <div class="btn-row">
               <button type="button" class="btn ${isPaid ? 'btn-soft' : 'btn-ok'}" onclick="togglePaid('${c.id}')">${isPaid ? '↩ Due કરો' : '✅ Paid માર્ક કરો'}</button>
               <button type="button" class="btn btn-black" onclick="sendReminder('${c.id}')">📲 ₹${c.fee} WhatsApp</button>
+              <button type="button" class="btn btn-soft" style="${c.paused ? 'border-color:#dc2626;color:#dc2626;' : ''}" onclick="toggleBlock('${c.id}')">${c.paused ? '🔓 Unblock' : '🔒 Block'}</button>
               <button type="button" class="btn btn-soft" onclick="editClient('${c.id}')">✎</button>
               <button type="button" class="btn btn-soft" onclick="deleteClient('${c.id}')">🗑️</button>
             </div>
