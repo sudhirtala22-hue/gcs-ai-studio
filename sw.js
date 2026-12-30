@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gcs-ai-studio-v22';
+const CACHE_NAME = 'gcs-ai-studio-v21';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
