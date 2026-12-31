@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v19.1</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v20</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -786,6 +786,11 @@
           <label style="font-size:12px;">⚡ Live Hybrid AI URL (વૈકલ્પિક — Vercel Gemini + DeepSeek)</label>
           <input id="f-ai-url" type="url" placeholder="ખાલી રાખો = 100% ઓફલાઇન v19.2 | અથવા https://your-app.vercel.app/api/chat" style="font-size:12.5px;" />
           <div class="hint" style="margin-top:4px;">ખાલી રાખશો તો બોટ 100% ઓફલાઇન સ્માર્ટ ફિલ્ટરથી ચાલશે. Vercel URL મૂકશો તો Gemini → DeepSeek → ઓફલાઇન (3-લેયર) ચાલશે.</div>
+          <div style="margin-top:10px;">
+            <label style="font-size:12px;">🧠 AI ખાસ સેલ્સ પ્રોમ્પ્ટ / સૂચના (વૈકલ્પિક — દરેક દુકાન માટે અલગ)</label>
+            <textarea id="f-custom-prompt" rows="3" placeholder="દા.ત. હંમેશા ફ્રી આંખની તપાસનું કહેવું, ભાવમાં બાર્ગેઇનિંગ ન કરવું, અને ₹1250 ફ્રી ફ્રેમ ઓફર જરૂર સમજાવવી." style="font-size:12.5px;min-height:64px;"></textarea>
+            <div class="hint" style="margin-top:3px;">ખાલી રાખશો તો GCS નો માસ્ટર સેલ્સ પ્રોમ્પ્ટ ઓટોમેટિક ચાલશે; અહીં કંઈ લખશો તો તે ખાસ નિયમ પણ ઉમેરાઈ જશે.</div>
+          </div>
         </div>
 
         <!-- Clean Minimal B&W Client Preview -->
@@ -963,6 +968,7 @@
       const fMap = document.getElementById('f-map');
       const fSheet = document.getElementById('f-sheet');
       const fAiUrl = document.getElementById('f-ai-url');
+      const fCustomPrompt = document.getElementById('f-custom-prompt');
 
       function applyTitleColor(color) {
         const c = color || '#1d4ed8';
@@ -994,6 +1000,7 @@
         fMap.value = cfg.mapUrl || '';
         fSheet.value = cfg.sheetUrl || '';
         if (fAiUrl) fAiUrl.value = cfg.aiApiUrl || localStorage.getItem('gcs_default_ai_url_v1') || '';
+        if (fCustomPrompt) fCustomPrompt.value = cfg.customPrompt || '';
         applyTitleColor(cfg.titleColor || '#1d4ed8');
         updateLogoThumb();
       }
@@ -1009,6 +1016,7 @@
           mapUrl: (fMap.value || '').trim(),
           sheetUrl: (fSheet.value || '').trim(),
           aiApiUrl: (fAiUrl ? fAiUrl.value : '').trim(),
+          customPrompt: (fCustomPrompt ? fCustomPrompt.value : '').trim(),
           titleColor: cfg.titleColor || '#1d4ed8',
           logoData: cfg.logoData || ''
         };
@@ -1297,7 +1305,7 @@ function cleanLine(s){return String(s||'').replace(/^\\s*\\d+[\\.\\)\\-:]\\s*/,'
 function getPrice(s){const m=String(s||'').match(/(?:₹|rs\\.?|inr)\\s*([\\d,]+)/i)||String(s||'').match(/\\b([\\d,]{3,6})\\b/);if(!m)return null;const n=parseInt(m[1].replace(/,/g,''),10);return isNaN(n)?null:n;}
 function expandQ(q){const raw=String(q||'').toLowerCase().replace(/[\\[\\]\\(\\)\\.,\\?!:₹\\-]/g,' ').split(/\\s+/).filter(w=>w.length>=2);const s=new Set(raw);raw.forEach(w=>{if(w.length>=4)s.add(w.slice(0,4));SYN.forEach(g=>{if(g.some(x=>x===w||(w.length>=3&&x.includes(w))||(x.length>=3&&w.includes(x))))g.forEach(x=>s.add(x));});});return Array.from(s);}
 function offlineReply(q){const l=q.toLowerCase(),lines=(C.services||'').split('\\n').map(x=>x.trim()).filter(Boolean);const isGen=/^(ભાવ|કિંમત|રેટ|સર્વિસ|price|rate|menu|list|all|બધા|બધા ભાવ|ભાવ અને સર્વિસ\\??)$/i.test(q);const terms=expandQ(l).filter(w=>!/^\\d+$/.test(w)&&!/^(ની|અંદર|માટે|જોઈએ|બતાવો|ભાવ|કિંમત|under|below|price|rate|for|in|rs)$/.test(w));const nm=l.match(/(\\d{3,6})/),num=nm?parseInt(nm[1],10):null;const isUnder=num&&/અંદર|નીચે|સુધી|ઓછ|under|below|upto|max|less|within/i.test(l);const isAbove=num&&/ઉપર|વધુ|above|over|min|more/i.test(l);const cheap=/સસ્ત|ઓછ|cheap|low|budget|starting|શરૂ/i.test(l);const best=/બેસ્ટ|મોંઘ|premium|top|high|પ્રીમિયમ/i.test(l);let sc=lines.map(raw=>{const cl=cleanLine(raw),rl=raw.toLowerCase(),pr=getPrice(raw);let pts=0;terms.forEach(w=>{if(w.length>=2&&rl.includes(w))pts+=(w.length>=4?3:1);});return{raw,cl,pr,pts};});let ml=isGen?[]:sc.filter(x=>x.pts>0);if(!ml.length&&(isUnder||isAbove||cheap||best))ml=sc.filter(x=>x.pr!==null);if(isUnder){const u=ml.filter(x=>x.pr!==null&&x.pr<=num);if(u.length)ml=u;}else if(isAbove){const a=ml.filter(x=>x.pr!==null&&x.pr>=num);if(a.length)ml=a;}if(cheap)ml.sort((a,b)=>(a.pr||999999)-(b.pr||999999));else if(best)ml.sort((a,b)=>(b.pr||0)-(a.pr||0));else ml.sort((a,b)=>b.pts-a.pts||(a.pr||999999)-(b.pr||999999));let a='',topic='';if(ml.length){const sh=ml.slice(0,5),ex=ml.length>5?'\\n(બીજા '+(ml.length-5)+' વિકલ્પો પણ ઉપલબ્ધ છે — વધુ ચોક્કસ નામ લખો)':'';a='હા, તમારી જરૂરિયાત મુજબના શ્રેષ્ઠ વિકલ્પો:\\n\\n'+sh.map(x=>'• '+x.cl).join('\\n')+ex;topic=q;}else if(/ભાવ|રેટ|price|rate|service|સર્વિસ|bhav|ketla/i.test(l)){const sh=sc.slice(0,6),ex=sc.length>6?'\\n(કુલ '+sc.length+' સેવાઓ છે — ઉપરનું કેટેગરી બટન દબાવો અથવા નામ/બજેટ લખો)':'';a='અમારી મુખ્ય સેવાઓ અને ભાવ:\\n\\n'+sh.map(x=>'• '+x.cl).join('\\n')+ex;topic='ભાવ અને સર્વિસ';}else if(/સમય|time|open|ક્યારે/i.test(l)){a='સમય: '+C.time+'\\nસરનામું: '+C.city;}else if(/સરનામું|address|location|ક્યાં/i.test(l)){a='સરનામું: '+C.city+'\\nસમય: '+C.time;}else if(/ઓફર|offer|discount|છૂટ/i.test(l)){a=C.offer;topic='ખાસ ઓફર';}else{a='આભાર! મુખ્ય સેવાઓ:\\n\\n'+sc.slice(0,4).map(x=>'• '+x.cl).join('\\n')+'\\n\\nકોઈ ખાસ પ્રોડક્ટ કે ફોટા માટે નીચે WhatsApp કરો.';topic=q;}return{a,topic};}
-async function ask(q,imgB64,imgMime){q=String(q||'').trim();if(!q&&!imgB64)return;add('user',imgB64?(q||'📷 ફોટો / પ્રિસ્ક્રિપ્શન મોકલ્યું'):q);if(C.aiApiUrl){const waitEl=add('bot','⏳ AI ચેક કરી રહ્યું છે...');try{const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),16000);const r=await fetch(C.aiApiUrl,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({shopName:C.name,city:C.city,time:C.time,offer:C.offer,services:C.services,question:q||'આ ફોટો / પ્રિસ્ક્રિપ્શન વાંચીને અમારી દુકાનના યોગ્ય ભાવ બતાવો.',imageBase64:imgB64||'',imageMime:imgMime||''})});clearTimeout(tm);if(r.ok){const d=await r.json();if(d&&d.reply){waitEl.remove();add('bot',d.reply,q||'AI સલાહ / બુકિંગ');return;}}}catch(_){}waitEl.remove();}const res=offlineReply(q||'ભાવ');setTimeout(()=>add('bot',res.a,res.topic),120);}
+async function ask(q,imgB64,imgMime){q=String(q||'').trim();if(!q&&!imgB64)return;add('user',imgB64?(q||'📷 ફોટો / પ્રિસ્ક્રિપ્શન મોકલ્યું'):q);if(C.aiApiUrl){const waitEl=add('bot','⏳ AI ચેક કરી રહ્યું છે...');try{const ctrl=new AbortController();const tm=setTimeout(()=>ctrl.abort(),16000);const r=await fetch(C.aiApiUrl,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({shopName:C.name,city:C.city,time:C.time,offer:C.offer,services:C.services,customPrompt:C.customPrompt||'',question:q||'આ ફોટો / પ્રિસ્ક્રિપ્શન વાંચીને અમારી દુકાનના યોગ્ય ભાવ બતાવો.',imageBase64:imgB64||'',imageMime:imgMime||''})});clearTimeout(tm);if(r.ok){const d=await r.json();if(d&&d.reply){waitEl.remove();add('bot',d.reply,q||'AI સલાહ / બુકિંગ');return;}}}catch(_){}waitEl.remove();}const res=offlineReply(q||'ભાવ');setTimeout(()=>add('bot',res.a,res.topic),120);}
 function handleAiPhoto(el){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const parts=String(r.result||'').split(',');if(parts[1])ask(inp.value.trim()||'આ પ્રિસ્ક્રિપ્શન / ફોટો જોઈને યોગ્ય વિકલ્પ અને ભાવ બતાવો.',parts[1],f.type||'image/jpeg');el.value='';inp.value='';};r.readAsDataURL(f);}
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mb=document.getElementById('micBtn');if(!SR){add('bot','આ બ્રાઉઝરમાં માઇક સપોર્ટ નથી — સીધું ટાઇપ કરીને પૂછો.');return;}try{const r=new SR();r.lang='gu-IN';r.interimResults=false;mb.classList.add('on');mb.textContent='🔴';r.onresult=e=>{const t=e.results[0][0].transcript;inp.value=t;ask(t);inp.value='';};r.onend=()=>{mb.classList.remove('on');mb.textContent='🎙️';};r.start();}catch(_){mb.classList.remove('on');mb.textContent='🎙️';}}
 function sendLead(e){e.preventDefault();const n=ln.value.trim(),p=lp.value.trim(),r=lr.value.trim()||'માહિતી જોઈએ છે';if(C.sheetUrl){try{fetch(C.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({shop:C.name,name:n,phone:p,need:r,source:'AI Client Bot v18'})});}catch(_){}}window.open('https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારું નામ '+n+' ('+p+') છે. મારે '+r),'_blank');ln.value='';lp.value='';lr.value='';add('bot','✅ તમારી વિગત સેવ થઈ ગઈ છે! અમારી ટીમ તરત સંપર્ક કરશે.');}
