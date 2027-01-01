@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v20.1</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v20.2</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -791,6 +791,11 @@
             <textarea id="f-welcome" rows="3" placeholder="દા.ત. નમસ્તે! અમારી કંપનીમાં આપનું સ્વાગત છે 🙏 ફ્રી બિઝનેસ પ્લાન જાણવા 'હા' લખો." style="font-size:12.5px;min-height:60px;"></textarea>
           </div>
           <div style="margin-top:10px;">
+            <label style="font-size:12px;">⚡ ઉપરના ટચ બટન્સ / સવાલો (વૈકલ્પિક — અલ્પવિરામ , થી અલગ કરો)</label>
+            <input id="f-quick-btns" type="text" placeholder="દા.ત. પ્લાન શું છે?, મારું કમિશન?, રોકાણ કેટલું?, ન વેચાય તો?, કેવી રીતે શરૂ કરવું?" style="font-size:12.5px;" />
+            <div class="hint" style="margin-top:3px;">ખાલી રાખશો તો સાદા બટન્સ (બધા ભાવ, સમય, સરનામું, ઓફર) આવશે. અહીં લખશો તો ઉપર એ જ ટચ બટન્સ દેખાશે.</div>
+          </div>
+          <div style="margin-top:10px;">
             <label style="font-size:12px;">🧠 AI ખાસ સેલ્સ પ્રોમ્પ્ટ / સૂચના (વૈકલ્પિક — દરેક દુકાન માટે અલગ)</label>
             <textarea id="f-custom-prompt" rows="3" placeholder="દા.ત. હંમેશા ફ્રી આંખની તપાસનું કહેવું, ભાવમાં બાર્ગેઇનિંગ ન કરવું, અને ₹1250 ફ્રી ફ્રેમ ઓફર જરૂર સમજાવવી." style="font-size:12.5px;min-height:64px;"></textarea>
             <div class="hint" style="margin-top:3px;">ખાલી રાખશો તો GCS નો માસ્ટર સેલ્સ પ્રોમ્પ્ટ ઓટોમેટિક ચાલશે; અહીં કંઈ લખશો તો તે ખાસ નિયમ પણ ઉમેરાઈ જશે.</div>
@@ -974,6 +979,7 @@
       const fAiUrl = document.getElementById('f-ai-url');
       const fCustomPrompt = document.getElementById('f-custom-prompt');
       const fWelcome = document.getElementById('f-welcome');
+      const fQuickBtns = document.getElementById('f-quick-btns');
 
       function applyTitleColor(color) {
         const c = color || '#1d4ed8';
@@ -1007,6 +1013,7 @@
         if (fAiUrl) fAiUrl.value = cfg.aiApiUrl || localStorage.getItem('gcs_default_ai_url_v1') || '';
         if (fCustomPrompt) fCustomPrompt.value = cfg.customPrompt || '';
         if (fWelcome) fWelcome.value = cfg.welcomeMsg || '';
+        if (fQuickBtns) fQuickBtns.value = cfg.quickBtns || '';
         applyTitleColor(cfg.titleColor || '#1d4ed8');
         updateLogoThumb();
       }
@@ -1024,6 +1031,7 @@
           aiApiUrl: (fAiUrl ? fAiUrl.value : '').trim(),
           customPrompt: (fCustomPrompt ? fCustomPrompt.value : '').trim(),
           welcomeMsg: (fWelcome ? fWelcome.value : '').trim(),
+          quickBtns: (fQuickBtns ? fQuickBtns.value : '').trim(),
           titleColor: cfg.titleColor || '#1d4ed8',
           logoData: cfg.logoData || ''
         };
@@ -1255,6 +1263,9 @@
         const safeSyn = JSON.stringify(BOT_SYNONYMS).replace(/</g, '\\u003c');
         const cats = extractCategories(cfg.services);
         const catBtnsHtml = cats.map(c => `<button class="chip cat" onclick="ask(${JSON.stringify(c).replace(/"/g, '&quot;')})">${escapeHtml(c)}</button>`).join('');
+        const customQuick = (cfg.quickBtns || '').split(/[,|\n]+/).map(x => x.trim()).filter(Boolean);
+        const defaultQuickHtml = `<button class="chip" onclick="ask('ભાવ અને સર્વિસ?')">બધા ભાવ</button><button class="chip" onclick="ask('દુકાનનો સમય?')">સમય</button><button class="chip" onclick="ask('સરનામું ક્યાં છે?')">સરનામું</button><button class="chip" onclick="ask('ઓફર શું છે?')">ઓફર</button>`;
+        const quickBtnsHtml = customQuick.length ? customQuick.map(q => `<button class="chip" onclick="ask(${JSON.stringify(q).replace(/"/g, '&quot;')})">${escapeHtml(q)}</button>`).join('') : defaultQuickHtml;
         const mapHref = cfg.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cfg.name + ' ' + cfg.city));
         const cleanPhone = (cfg.wa || '').replace(/\D/g, '');
         const photoWaHref = 'https://wa.me/' + encodeURIComponent(cleanPhone) + '?text=' + encodeURIComponent('નમસ્તે ' + cfg.name + ', હું મારો ફોટો / પ્રિસ્ક્રિપ્શન મોકલું છું — કૃપા કરીને ભાવ અને વિગત જણાવશો.');
@@ -1298,7 +1309,7 @@ button.go{border:1.5px solid #111;border-radius:10px;padding:9px 14px;background
 <div class="card">
   <div class="hero"><div class="htop">${cfg.logoData ? `<img src="${cfg.logoData}" alt="Logo" class="logo"/>` : ''}<div><h1 style="font-size:17.5px;line-height:1.25">${escapeHtml(cfg.name)}<span class="ai-tag">${hasLiveAi ? '⚡ Live AI' : '● Smart Bot'}</span></h1><div style="font-size:11.5px;margin-top:3px;opacity:.92">${escapeHtml(cfg.city)} • ${escapeHtml(cfg.time)}</div></div></div></div>
   <div class="sub"><div style="font-size:12px;font-weight:700">${escapeHtml(cfg.offer)}</div><div class="hbtns"><a class="hbtn b" href="tel:+${escapeHtml(cleanPhone)}">📞 સીધો કોલ</a><a class="hbtn w" href="${escapeHtml(mapHref)}" target="_blank" rel="noopener">📍 લોકેશન (Maps)</a><a class="hbtn full" href="${escapeHtml(photoWaHref)}" target="_blank" rel="noopener">📸 ફોટો / પ્રિસ્ક્રિપ્શન WhatsApp કરો</a></div></div>
-  <div class="chips">${catBtnsHtml}<button class="chip" onclick="ask('ભાવ અને સર્વિસ?')">બધા ભાવ</button><button class="chip" onclick="ask('દુકાનનો સમય?')">સમય</button><button class="chip" onclick="ask('સરનામું ક્યાં છે?')">સરનામું</button><button class="chip" onclick="ask('ઓફર શું છે?')">ઓફર</button></div>
+  <div class="chips">${catBtnsHtml}${quickBtnsHtml}</div>
   <div id="chat" class="chat"></div>
   <form class="bar" onsubmit="event.preventDefault();ask(inp.value);inp.value='';">${aiPhotoBtnHtml}<button type="button" id="micBtn" class="mic" onclick="startVoice()">🎙️</button><input id="inp" placeholder="ગુજરાતી અથવા English માં બોલો/લખો..."/><button class="go">મોકલો</button></form>
   <div class="lead"><div style="font-size:12px;font-weight:800">ફ્રી કોલબેક / WhatsApp ઇન્ક્વાયરી</div><form onsubmit="sendLead(event)"><div class="grid"><input id="ln" placeholder="તમારું નામ *" required/><input id="lp" type="tel" placeholder="મોબાઇલ નંબર *" required/></div><div style="display:flex;gap:6px"><input id="lr" placeholder="શું જોઈએ છે?"/><button class="go">WhatsApp</button></div></form></div>
