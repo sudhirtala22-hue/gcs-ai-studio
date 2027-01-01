@@ -552,7 +552,7 @@
   <header class="app-header" id="app-header">
     <div class="head-row">
       <div>
-        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v20</span></div>
+        <div class="brand-title">GCS Smart AI Studio <span style="font-size:11px;font-weight:700;background:rgba(255,255,255,0.22);padding:2px 6px;border-radius:6px;vertical-align:middle;">v20.1</span></div>
         <div class="brand-sub">સાદું, ક્લીન અને સ્ટેપ-બાય-સ્ટેપ બિઝનેસ AI સેટઅપ</div>
       </div>
       <button id="btn-export-top" type="button" class="head-dl">⬇ HTML ડાઉનલોડ</button>
@@ -787,6 +787,10 @@
           <input id="f-ai-url" type="url" placeholder="ખાલી રાખો = 100% ઓફલાઇન v19.2 | અથવા https://your-app.vercel.app/api/chat" style="font-size:12.5px;" />
           <div class="hint" style="margin-top:4px;">ખાલી રાખશો તો બોટ 100% ઓફલાઇન સ્માર્ટ ફિલ્ટરથી ચાલશે. Vercel URL મૂકશો તો Gemini → DeepSeek → ઓફલાઇન (3-લેયર) ચાલશે.</div>
           <div style="margin-top:10px;">
+            <label style="font-size:12px;">👋 બોટનો પહેલો વેલકમ મેસેજ (વૈકલ્પિક — ખાલી રાખો તો સાદો વેલકમ આવશે)</label>
+            <textarea id="f-welcome" rows="3" placeholder="દા.ત. નમસ્તે! અમારી કંપનીમાં આપનું સ્વાગત છે 🙏 ફ્રી બિઝનેસ પ્લાન જાણવા 'હા' લખો." style="font-size:12.5px;min-height:60px;"></textarea>
+          </div>
+          <div style="margin-top:10px;">
             <label style="font-size:12px;">🧠 AI ખાસ સેલ્સ પ્રોમ્પ્ટ / સૂચના (વૈકલ્પિક — દરેક દુકાન માટે અલગ)</label>
             <textarea id="f-custom-prompt" rows="3" placeholder="દા.ત. હંમેશા ફ્રી આંખની તપાસનું કહેવું, ભાવમાં બાર્ગેઇનિંગ ન કરવું, અને ₹1250 ફ્રી ફ્રેમ ઓફર જરૂર સમજાવવી." style="font-size:12.5px;min-height:64px;"></textarea>
             <div class="hint" style="margin-top:3px;">ખાલી રાખશો તો GCS નો માસ્ટર સેલ્સ પ્રોમ્પ્ટ ઓટોમેટિક ચાલશે; અહીં કંઈ લખશો તો તે ખાસ નિયમ પણ ઉમેરાઈ જશે.</div>
@@ -969,6 +973,7 @@
       const fSheet = document.getElementById('f-sheet');
       const fAiUrl = document.getElementById('f-ai-url');
       const fCustomPrompt = document.getElementById('f-custom-prompt');
+      const fWelcome = document.getElementById('f-welcome');
 
       function applyTitleColor(color) {
         const c = color || '#1d4ed8';
@@ -1001,6 +1006,7 @@
         fSheet.value = cfg.sheetUrl || '';
         if (fAiUrl) fAiUrl.value = cfg.aiApiUrl || localStorage.getItem('gcs_default_ai_url_v1') || '';
         if (fCustomPrompt) fCustomPrompt.value = cfg.customPrompt || '';
+        if (fWelcome) fWelcome.value = cfg.welcomeMsg || '';
         applyTitleColor(cfg.titleColor || '#1d4ed8');
         updateLogoThumb();
       }
@@ -1017,6 +1023,7 @@
           sheetUrl: (fSheet.value || '').trim(),
           aiApiUrl: (fAiUrl ? fAiUrl.value : '').trim(),
           customPrompt: (fCustomPrompt ? fCustomPrompt.value : '').trim(),
+          welcomeMsg: (fWelcome ? fWelcome.value : '').trim(),
           titleColor: cfg.titleColor || '#1d4ed8',
           logoData: cfg.logoData || ''
         };
@@ -1300,7 +1307,7 @@ button.go{border:1.5px solid #111;border-radius:10px;padding:9px 14px;background
 const C=${safeCfg},SYN=${safeSyn},chat=document.getElementById('chat'),inp=document.getElementById('inp'),WA=(C.wa||'').replace(/\\D/g,'');
 function add(r,t,waTopic){const d=document.createElement('div');d.className='b '+r;const sp=document.createElement('div');sp.textContent=String(t||'').split('**').join('');d.appendChild(sp);if(r==='bot'&&waTopic&&WA){const a=document.createElement('a');a.className='wa-inline';a.target='_blank';a.rel='noopener';a.href='https://wa.me/'+WA+'?text='+encodeURIComponent('નમસ્તે '+C.name+', મારે "'+waTopic+'" ના ભાવ અને બુકિંગ વિશે માહિતી જોઈએ છે.');a.textContent='📩 આ બુક કરો / WhatsApp';d.appendChild(a);}chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
 (async function chkLock(){try{const r=await fetch('./status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const st=await r.json();const fn=(location.pathname.split('/').pop()||'').toLowerCase();const nm=(C.name||'').toLowerCase().trim();let val='';Object.keys(st||{}).forEach(k=>{const kl=k.toLowerCase().trim();if(kl===nm||kl===fn)val=String(st[k]||'').toLowerCase().trim();});if(val==='paused'||val==='blocked'||val==='off'){document.getElementById('lockOv').style.display='flex';}}catch(_){}})();
-add('bot','નમસ્તે! '+C.name+' માં આપનું સ્વાગત છે 🙏 તમને શું જોઈએ છે અથવા તમારું બજેટ કેટલું છે તે પૂછો (દા.ત. "₹1500 ની અંદર બ્લુ કટ").');
+add('bot', C.welcomeMsg || ('નમસ્તે! '+C.name+' માં આપનું હાર્દિક સ્વાગત છે 🙏 તમને શું માહિતી, ભાવ કે પ્લાન જોઈએ છે તે અહીં પૂછો.'));
 function cleanLine(s){return String(s||'').replace(/^\\s*\\d+[\\.\\)\\-:]\\s*/,'').replace(/^\\s*[•\\-\\*]\\s*/,'').replace(/\\[[^\\]]{1,40}\\]\\s*/g,'').replace(/\\s+/g,' ').trim();}
 function getPrice(s){const m=String(s||'').match(/(?:₹|rs\\.?|inr)\\s*([\\d,]+)/i)||String(s||'').match(/\\b([\\d,]{3,6})\\b/);if(!m)return null;const n=parseInt(m[1].replace(/,/g,''),10);return isNaN(n)?null:n;}
 function expandQ(q){const raw=String(q||'').toLowerCase().replace(/[\\[\\]\\(\\)\\.,\\?!:₹\\-]/g,' ').split(/\\s+/).filter(w=>w.length>=2);const s=new Set(raw);raw.forEach(w=>{if(w.length>=4)s.add(w.slice(0,4));SYN.forEach(g=>{if(g.some(x=>x===w||(w.length>=3&&x.includes(w))||(x.length>=3&&w.includes(x))))g.forEach(x=>s.add(x));});});return Array.from(s);}
