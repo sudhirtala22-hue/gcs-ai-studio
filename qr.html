@@ -601,6 +601,70 @@
         height: 270mm !important;
       }
     }
+
+    .saved-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .saved-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .saved-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .saved-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .saved-chip.active {
+      border-color: #1d4ed8;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .saved-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    .saved-empty {
+      font-size: 12px;
+      color: #64748b;
+    }
   </style>
 </head>
 <body>
@@ -608,7 +672,7 @@
     <div class="brand">
       <div class="brand-icon">🪧</div>
       <div>
-        <h1>GCS QR Poster Studio</h1>
+        <h1>GCS QR Poster Studio <span style="font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:2px 7px;border-radius:999px;vertical-align:middle;">v2.0</span></h1>
         <p>દુકાનદારને ગિફ્ટમાં આપી શકાય તેવું પ્રિન્ટેબલ 24×7 AI QR સ્ટેન્ડી</p>
       </div>
     </div>
@@ -621,6 +685,14 @@
   <main class="workspace">
     <!-- Controls Column -->
     <section class="panel controls-col">
+      <div class="saved-box">
+        <div class="saved-head">
+          <div class="saved-title">📁 સેવ કરેલા ગ્રાહકો (ટચ કરતા જ બધી વિગત ભરાઈ જશે)</div>
+          <button type="button" class="btn btn-primary" id="btnSaveQrClient" style="padding:6px 12px;font-size:12px;">💾 આ ગ્રાહક સેવ કરો</button>
+        </div>
+        <div class="saved-list" id="savedQrList"></div>
+      </div>
+
       <div class="panel-title">⚡ 1-ક્લિક દુકાન ટેમ્પલેટ</div>
       <p class="panel-sub">નીચેથી દુકાનનો પ્રકાર પસંદ કરો, નામ અને AI લિંક બદલો — પોસ્ટર તરત જ અપડેટ થઈ જશે:</p>
 
@@ -660,7 +732,7 @@
 
         <div class="field full">
           <label for="qrUrl">AI ચેટબોટની લિંક (આ લિંકનો અસલી QR કોડ બનશે)</label>
-          <input id="qrUrl" type="url" value="https://alockoptical-hub.github.io/Custom-ai-off/" />
+          <input id="qrUrl" type="url" value="https://sudhirtala22-hue.github.io/gcs-clients/Alokoptical_index.html" />
         </div>
 
         <div class="field full">
@@ -1299,6 +1371,7 @@
 
     // Print
     function triggerPrint() {
+      saveCurrentQrClient(true);
       window.print();
     }
     document.getElementById('btnPrint').addEventListener('click', triggerPrint);
@@ -1334,6 +1407,7 @@
     }
 
     function downloadPosterPNG() {
+      saveCurrentQrClient(true);
       const W = 1240, H = 1754;
       const c = document.createElement('canvas');
       c.width = W; c.height = H;
@@ -1496,7 +1570,131 @@
       }
     });
 
+
+    // === Saved QR Clients (1-Tap Save / Load / Delete in localStorage) ===
+    const QR_SAVED_KEY = 'gcs_qr_saved_clients_v1';
+    let activeSavedKey = '';
+
+    function loadSavedQrClients() {
+      try {
+        const raw = localStorage.getItem(QR_SAVED_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function storeSavedQrClients(list) {
+      try { localStorage.setItem(QR_SAVED_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function collectQrFormData() {
+      const sizeBtn = document.querySelector('#sizePill button.active');
+      return {
+        shopName: els.shopName.value.trim(),
+        shopSub: els.shopSub.value.trim(),
+        shopPhone: els.shopPhone.value.trim(),
+        headline: els.headline.value.trim(),
+        offerText: els.offerText.value.trim(),
+        qrUrl: els.qrUrl.value.trim(),
+        feat1: els.feat1.value.trim(),
+        feat2: els.feat2.value.trim(),
+        feat3: els.feat3.value.trim(),
+        creditText: els.creditText.value.trim(),
+        theme: currentTheme || 'royal',
+        size: sizeBtn ? sizeBtn.dataset.size : 'a5',
+        updatedAt: Date.now()
+      };
+    }
+
+    function applyQrClientData(item) {
+      if (!item) return;
+      els.shopName.value = item.shopName || '';
+      els.shopSub.value = item.shopSub || '';
+      els.shopPhone.value = item.shopPhone || '';
+      els.headline.value = item.headline || '';
+      els.offerText.value = item.offerText || '';
+      els.qrUrl.value = item.qrUrl || '';
+      els.feat1.value = item.feat1 || '';
+      els.feat2.value = item.feat2 || '';
+      els.feat3.value = item.feat3 || '';
+      els.creditText.value = item.creditText || 'Powered by GCS Smart AI';
+      setTheme(item.theme || 'royal');
+      const sz = item.size || 'a5';
+      document.querySelectorAll('#sizePill button').forEach(b => b.classList.toggle('active', b.dataset.size === sz));
+      document.body.classList.toggle('print-a4', sz === 'a4');
+      activeSavedKey = (item.shopName || '').toLowerCase();
+      updatePoster();
+      renderSavedQrClients();
+      showToast('✅ "' + item.shopName + '" ની બધી વિગત ભરાઈ ગઈ!');
+    }
+
+    function saveCurrentQrClient(silent) {
+      const data = collectQrFormData();
+      if (!data.shopName) {
+        if (!silent) showToast('⚠️ પહેલા દુકાન / બિઝનેસનું નામ લખો');
+        return;
+      }
+      const list = loadSavedQrClients();
+      const key = data.shopName.toLowerCase();
+      const idx = list.findIndex(x => (x.shopName || '').toLowerCase() === key);
+      if (idx >= 0) {
+        list[idx] = data;
+      } else {
+        list.unshift(data);
+      }
+      storeSavedQrClients(list);
+      activeSavedKey = key;
+      renderSavedQrClients();
+      if (!silent) showToast('💾 "' + data.shopName + '" સેવ થઈ ગયું!');
+    }
+
+    function deleteSavedQrClient(shopName) {
+      if (!confirm('"' + shopName + '" ને સેવ લિસ્ટમાંથી હટાવવું છે?')) return;
+      const key = shopName.toLowerCase();
+      const list = loadSavedQrClients().filter(x => (x.shopName || '').toLowerCase() !== key);
+      storeSavedQrClients(list);
+      if (activeSavedKey === key) activeSavedKey = '';
+      renderSavedQrClients();
+      showToast('🗑️ "' + shopName + '" હટાવી દીધું');
+    }
+
+    function renderSavedQrClients() {
+      const box = document.getElementById('savedQrList');
+      if (!box) return;
+      const list = loadSavedQrClients();
+      box.innerHTML = '';
+      if (!list.length) {
+        const em = document.createElement('div');
+        em.className = 'saved-empty';
+        em.textContent = 'હજી કોઈ ગ્રાહક સેવ નથી — નીચે વિગત ભરીને "💾 આ ગ્રાહક સેવ કરો" દબાવો (અથવા PNG ડાઉનલોડ કરો એટલે ઓટો-સેવ થઈ જશે).';
+        box.appendChild(em);
+        return;
+      }
+      list.forEach(item => {
+        const chip = document.createElement('div');
+        chip.className = 'saved-chip' + ((item.shopName || '').toLowerCase() === activeSavedKey ? ' active' : '');
+        const label = document.createElement('span');
+        label.textContent = '🏪 ' + item.shopName;
+        label.addEventListener('click', () => applyQrClientData(item));
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'saved-del';
+        del.title = 'હટાવો';
+        del.textContent = '×';
+        del.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          deleteSavedQrClient(item.shopName);
+        });
+        chip.appendChild(label);
+        chip.appendChild(del);
+        box.appendChild(chip);
+      });
+    }
+
+    document.getElementById('btnSaveQrClient').addEventListener('click', () => saveCurrentQrClient(false));
+
     // Initial render
+    renderSavedQrClients();
     updatePoster();
   </script>
 </body>
